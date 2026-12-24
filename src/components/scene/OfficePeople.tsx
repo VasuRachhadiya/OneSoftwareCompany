@@ -150,6 +150,55 @@ function HairMesh({ style, color }: { style: EmployeeAppearance['hairStyle']; co
   }
 }
 
+/** Clean, warm, natural facial features (eyes, catchlights, brows, subtle nose & smile) centered on a head sphere facing +Z */
+export function CharacterFace({
+  headRadius = 0.175,
+  skinColor = '#e8bc9c',
+  browColor = '#2d1c13',
+  rotationY = 0,
+  position = [0, 0, 0],
+}: {
+  headRadius?: number;
+  skinColor?: string;
+  browColor?: string;
+  rotationY?: number;
+  position?: [number, number, number];
+}) {
+  const s = headRadius / 0.175;
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} scale={s}>
+      {/* Soft expressive eyes + tiny light catchlights */}
+      {[-0.056, 0.056].map((ex) => (
+        <group key={ex}>
+          <mesh position={[ex, 0.016, 0.165]}>
+            <sphereGeometry args={[0.017, 10, 8]} />
+            <meshStandardMaterial color="#231914" roughness={0.35} />
+          </mesh>
+          <mesh position={[ex + 0.005, 0.022, 0.179]}>
+            <sphereGeometry args={[0.005, 6, 6]} />
+            <meshBasicMaterial color="#ffffff" />
+          </mesh>
+          {/* Gentle natural eyebrows */}
+          <mesh position={[ex, 0.052, 0.162]} rotation={[0, 0, ex < 0 ? 0.1 : -0.1]}>
+            <boxGeometry args={[0.05, 0.011, 0.012]} />
+            <meshStandardMaterial color={browColor} roughness={0.8} />
+          </mesh>
+        </group>
+      ))}
+      {/* Subtle sculpted nose */}
+      <mesh position={[0, -0.014, 0.176]} scale={[0.9, 1.05, 0.8]}>
+        <sphereGeometry args={[0.018, 8, 8]} />
+        <meshStandardMaterial color={skinColor} roughness={0.72} />
+      </mesh>
+      {/* Subtle warm smile curve */}
+      <mesh position={[0, -0.044, 0.163]} rotation={[0, 0, Math.PI * 1.15]}>
+        <torusGeometry args={[0.036, 0.006, 6, 14, Math.PI * 0.7]} />
+        <meshStandardMaterial color="#a8554d" roughness={0.65} />
+      </mesh>
+    </group>
+  );
+}
+
 /**
  * Realistic, naturally proportioned stylized 3D employee seated neatly inside an ExecutiveChair.
  * Every employee has distinct real-world hair, outfit, pants & shoes — head stays below monitor center.
@@ -258,13 +307,14 @@ export function SeatedEmployee({ seatIndex, accentColor, status, pivotAngle = 0.
         {/* Distinct real-world hairstyle cleanly positioned off the forehead */}
         <HairMesh style={look.hairStyle} color={look.hair} />
 
-        {/* Subtle natural eyes */}
-        {[-0.056, 0.056].map((ex) => (
-          <mesh key={ex} position={[ex, 0.81, -0.194]}>
-            <sphereGeometry args={[0.014, 8, 8]} />
-            <meshStandardMaterial color="#2b211a" roughness={0.5} />
-          </mesh>
-        ))}
+        {/* Complete warm natural face (eyes, brows, nose & smile) facing monitor (-Z) */}
+        <CharacterFace
+          position={[0, 0.8, -0.03]}
+          headRadius={0.175}
+          skinColor={look.skin}
+          browColor={look.hair}
+          rotationY={Math.PI}
+        />
 
         {/* Delicate slim wireframe glasses instead of solid black rectangle */}
         {look.glasses && (
@@ -363,15 +413,8 @@ export function BossFigure({ position }: { position: [number, number, number] })
           <sphereGeometry args={[0.19, 16, 14]} />
           <meshStandardMaterial color="#1a1412" roughness={0.78} />
         </mesh>
-        {/* Friendly focused eyes */}
-        <mesh position={[-0.06, 0.01, 0.17]}>
-          <sphereGeometry args={[0.016, 8, 8]} />
-          <meshStandardMaterial color="#111827" />
-        </mesh>
-        <mesh position={[0.06, 0.01, 0.17]}>
-          <sphereGeometry args={[0.016, 8, 8]} />
-          <meshStandardMaterial color="#111827" />
-        </mesh>
+        {/* Warm natural Boss face (Vasu Rachhadiya) */}
+        <CharacterFace headRadius={0.185} skinColor="#d8a27e" browColor="#1a1412" />
       </mesh>
     </group>
   );
@@ -435,6 +478,8 @@ export function SeatedCabinLead({
         <sphereGeometry args={[0.18, 14, 12]} />
         <meshStandardMaterial color={hair} roughness={0.82} />
       </mesh>
+      {/* Natural friendly face on Manager, HR Lead & Support Staff */}
+      <CharacterFace position={[0, 1.5, 0.02]} headRadius={0.17} skinColor={skin} browColor={hair} />
       {ponytail && (
         <mesh position={[0, 1.44, -0.16]} rotation={[-0.4, 0, 0]}>
           <capsuleGeometry args={[0.06, 0.18, 6, 8]} />
@@ -512,6 +557,12 @@ export function WatchmanFigure({ position, rotationY = 0 }: { position: [number,
         <mesh position={[0, 0.15, 0.188]}>
           <boxGeometry args={[0.05, 0.05, 0.015]} />
           <meshStandardMaterial color="#fbbf24" metalness={0.85} />
+        </mesh>
+        {/* Watchman friendly face + neat dark mustache */}
+        <CharacterFace headRadius={0.18} skinColor="#d29c78" browColor="#1f1612" />
+        <mesh position={[0, -0.028, 0.173]}>
+          <boxGeometry args={[0.075, 0.018, 0.014]} />
+          <meshStandardMaterial color="#231812" roughness={0.8} />
         </mesh>
       </mesh>
     </group>
@@ -611,6 +662,8 @@ export function CoffeeColleague({ position, rotationY = 0 }: { position: [number
         <sphereGeometry args={[0.18, 14, 12]} />
         <meshStandardMaterial color="#3d2817" roughness={0.8} />
       </mesh>
+      {/* Natural friendly face on Coffee Colleague */}
+      <CharacterFace position={[0, 1.7, 0]} headRadius={0.17} skinColor="#e8b99a" browColor="#3d2817" />
     </group>
   );
 }

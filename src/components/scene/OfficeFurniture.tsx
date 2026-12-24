@@ -9,6 +9,7 @@ import {
   createWallArtCanvas,
 } from '@/components/scene/officeTextures';
 import { useStudioStore } from '@/store/useStudioStore';
+import { CharacterFace } from '@/components/scene/OfficePeople';
 import { ThemeMode } from '@/types/studio';
 
 interface ExecutiveChairProps {
@@ -232,19 +233,8 @@ function ReceptionistFigure({ position, waving }: { position: [number, number, n
         <capsuleGeometry args={[0.09, 0.18, 6, 10]} />
         <meshStandardMaterial color="#2c1d18" roughness={0.78} />
       </mesh>
-      {/* Subtle friendly eyes & smile */}
-      <mesh position={[-0.055, 1.63, 0.165]}>
-        <sphereGeometry args={[0.016, 8, 8]} />
-        <meshStandardMaterial color="#1f2937" />
-      </mesh>
-      <mesh position={[0.055, 1.63, 0.165]}>
-        <sphereGeometry args={[0.016, 8, 8]} />
-        <meshStandardMaterial color="#1f2937" />
-      </mesh>
-      <mesh position={[0, 1.565, 0.168]} rotation={[0, 0, Math.PI / 2]}>
-        <capsuleGeometry args={[0.008, 0.055, 4, 8]} />
-        <meshStandardMaterial color="#be6a62" />
-      </mesh>
+      {/* Warm welcoming Receptionist face matching entire HQ cast */}
+      <CharacterFace position={[0, 1.62, 0.01]} headRadius={0.17} skinColor="#ecc0a4" browColor="#2c1d18" />
     </group>
   );
 }
