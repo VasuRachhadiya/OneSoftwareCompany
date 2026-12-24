@@ -58,11 +58,16 @@ export interface StudioStore {
   // UI / Camera state
   theme: ThemeMode;
   viewMode: ViewMode;
+  cameraTarget: 'table' | 'reception' | 'bossCabin';
   selectedAgentId: AgentId | null;
   hoveredAgentId: AgentId | null;
   previewModalOpen: boolean;
   settingsModalOpen: boolean;
   activityOpen: boolean;
+  receptionOpen: boolean;
+  receptionMessage: string;
+  receptionStatus: string;
+  receptionLastOrder: string | null;
   isSpeechListening: boolean;
 
   // AI config
@@ -90,11 +95,14 @@ export interface StudioStore {
   setTemplateId: (templateId: TemplateId) => void;
   setHoveredAgent: (agentId: AgentId | null) => void;
   focusAgent: (agentId: AgentId) => void;
+  setCameraTarget: (target: 'table' | 'reception' | 'bossCabin') => void;
   setViewMode: (mode: ViewMode) => void;
   backToTable: () => void;
   setPreviewModalOpen: (open: boolean) => void;
   setSettingsModalOpen: (open: boolean) => void;
   setActivityOpen: (open: boolean) => void;
+  setReceptionOpen: (open: boolean) => void;
+  commandReceptionist: (instruction: string) => void;
   setSpeechListening: (listening: boolean) => void;
   setGeminiApiKey: (key: string) => void;
   setServerKeyAvailable: (available: boolean) => void;
@@ -127,11 +135,16 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
 
   theme: 'dark',
   viewMode: 'table',
+  cameraTarget: 'table',
   selectedAgentId: null,
   hoveredAgentId: null,
   previewModalOpen: false,
   settingsModalOpen: false,
   activityOpen: false,
+  receptionOpen: false,
+  receptionMessage: 'Welcome back, Boss! How can I assist the office today?',
+  receptionStatus: 'Standing by at Reception',
+  receptionLastOrder: null,
   isSpeechListening: false,
 
   geminiApiKey: '',
@@ -194,15 +207,25 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
     const currentMode = get().viewMode;
     set({
       selectedAgentId: agentId,
+      cameraTarget: 'table',
+      receptionOpen: false,
       viewMode: currentMode === 'monitor' ? 'monitor' : 'focusing',
     });
   },
+
+  setCameraTarget: (cameraTarget) =>
+    set({
+      cameraTarget,
+      viewMode: 'table',
+      selectedAgentId: null,
+    }),
 
   setViewMode: (viewMode) => set({ viewMode }),
 
   backToTable: () => {
     set({
       viewMode: 'table',
+      cameraTarget: 'table',
       selectedAgentId: null,
     });
   },
@@ -210,6 +233,57 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
   setPreviewModalOpen: (previewModalOpen) => set({ previewModalOpen }),
   setSettingsModalOpen: (settingsModalOpen) => set({ settingsModalOpen }),
   setActivityOpen: (activityOpen) => set({ activityOpen }),
+  setReceptionOpen: (receptionOpen) => set({ receptionOpen }),
+
+  commandReceptionist: (instruction) => {
+    const clean = instruction.trim();
+    if (!clean) return;
+    const lower = clean.toLowerCase();
+    let reply = `On it, Boss! "${clean}" — I've noted it on the front desk log and notified the office staff.`;
+    let status = 'Handling Boss request';
+
+    if (/(light|bright|day|morning|sun)/.test(lower)) {
+      get().setTheme('light');
+      reply = 'Opening the blinds and switching the office to Bright Daylight Mode, Boss!';
+      status = 'Switched office lights to Daylight';
+    } else if (/(dark|night|evening|dim)/.test(lower)) {
+      get().setTheme('dark');
+      reply = 'Dimming the studio lights for Evening Executive Mode, Boss!';
+      status = 'Switched office lights to Evening';
+    } else if (/(boss cabin|ceo|my office|my cabin|cabin)/.test(lower)) {
+      get().setCameraTarget('bossCabin');
+      reply = 'Right this way, Boss — showing you your private CEO Cabin!';
+      status = 'Escorting Boss to CEO Cabin';
+    } else if (/(coffee|tea|espresso|drink|water)/.test(lower)) {
+      reply = 'Fresh espresso and water are ready at the Coffee Bar — I let the staff know!';
+      status = 'Preparing coffee service';
+    } else if (/(greet|welcome|visitor|guest|client)/.test(lower)) {
+      reply = 'Visitors greeted warmly at the front desk with lobby passes and escorted to the sofa lounge!';
+      status = 'Greeting visitors at lobby';
+    } else if (/(meeting|standup|announce|team|all hands)/.test(lower)) {
+      reply = 'Broadcasted your standup announcement across all 8 engineering workstations!';
+      status = 'Announced team standup';
+    } else if (/(table|back|overview|center)/.test(lower)) {
+      get().backToTable();
+      reply = 'Returning your view to the main octagonal engineering table, Boss!';
+      status = 'Standing by at Reception';
+    } else if (/(ac|air|temp|cold|cool|warm)/.test(lower)) {
+      reply = 'Adjusted both studio split Inverter AC units to a crisp 22°C for the team!';
+      status = 'Office AC set to 22°C';
+    }
+
+    set({
+      receptionMessage: reply,
+      receptionStatus: status,
+      receptionLastOrder: clean,
+    });
+    get().addEvent({
+      from: 'boss',
+      to: 'all',
+      label: `Receptionist order: "${clean}" → ${status}`,
+      type: 'command',
+    });
+  },
   setSpeechListening: (isSpeechListening) => set({ isSpeechListening }),
 
   setGeminiApiKey: (geminiApiKey) => {

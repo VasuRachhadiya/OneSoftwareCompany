@@ -11,6 +11,7 @@ import {
   WORKSTATION_RADIUS,
 } from '@/components/scene/constants';
 import { ExecutiveChair } from '@/components/scene/OfficeFurniture';
+import { SeatedEmployee } from '@/components/scene/OfficePeople';
 import {
   drawBadgeCanvas,
   drawDeskPlateCanvas,
@@ -376,6 +377,14 @@ export function Workstation({ meta, theme, onSelect, isDraggingRef }: Workstatio
       <ExecutiveChair
         accentColor={meta.accentColor}
         theme={theme}
+        pivotAngle={meta.seatIndex % 2 === 0 ? 0.24 : -0.22}
+      />
+
+      {/* Stylized 3D AI employee seated naturally inside the chair (typing animation when working!) */}
+      <SeatedEmployee
+        seatIndex={meta.seatIndex}
+        accentColor={meta.accentColor}
+        status={status}
         pivotAngle={meta.seatIndex % 2 === 0 ? 0.24 : -0.22}
       />
 

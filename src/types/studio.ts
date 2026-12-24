@@ -14,6 +14,8 @@ export type ThemeMode = 'dark' | 'light';
 
 export type ViewMode = 'table' | 'focusing' | 'monitor';
 
+export type CameraTarget = 'table' | 'reception' | 'bossCabin';
+
 export type TemplateId = 'saas' | 'portfolio' | 'ecommerce' | 'dashboard';
 
 export interface FileEntry {

@@ -13,6 +13,10 @@ export function WorkstationRail() {
   const setHoveredAgent = useStudioStore((s) => s.setHoveredAgent);
   const focusAgent = useStudioStore((s) => s.focusAgent);
   const viewMode = useStudioStore((s) => s.viewMode);
+  const cameraTarget = useStudioStore((s) => s.cameraTarget);
+  const setCameraTarget = useStudioStore((s) => s.setCameraTarget);
+  const setReceptionOpen = useStudioStore((s) => s.setReceptionOpen);
+  const receptionOpen = useStudioStore((s) => s.receptionOpen);
 
   if (viewMode !== 'table') return null;
 
@@ -68,6 +72,36 @@ export function WorkstationRail() {
             </button>
           );
         })}
+
+        <span className="mx-1 h-4 w-px shrink-0 bg-slate-500/30" />
+
+        {/* Receptionist command button & Boss Cabin tour button */}
+        <button
+          onClick={() => {
+            setReceptionOpen(!receptionOpen);
+            setCameraTarget(receptionOpen ? 'table' : 'reception');
+          }}
+          className={cn(
+            'studio-pill flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition',
+            receptionOpen || cameraTarget === 'reception' ? 'border-amber-400 text-amber-300' : 'text-amber-200/90 hover:border-amber-400/60'
+          )}
+          title="Command the Receptionist"
+        >
+          <span className="h-2 w-2 rounded-full bg-amber-400" />
+          Reception
+        </button>
+
+        <button
+          onClick={() => setCameraTarget(cameraTarget === 'bossCabin' ? 'table' : 'bossCabin')}
+          className={cn(
+            'studio-pill flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition',
+            cameraTarget === 'bossCabin' ? 'border-yellow-400 text-yellow-300' : 'hover:border-yellow-400/60'
+          )}
+          title="Tour Boss / CEO Cabin"
+        >
+          <span className="h-2 w-2 rounded-full bg-yellow-400" />
+          {cameraTarget === 'bossCabin' ? 'Back to Table' : 'Boss Cabin'}
+        </button>
       </nav>
 
       {/* Ultra-compact LED legend + interaction hint directly below rail */}
@@ -92,7 +126,7 @@ export function WorkstationRail() {
         <span className="font-mono">
           {hoveredAgentId
             ? 'Click to open full-screen OS view'
-            : 'Drag or scroll to spin · Click any system above or monitor in 3D'}
+            : 'Drag or scroll to orbit 360° around the entire office · Click Receptionist or any system'}
         </span>
       </div>
     </div>

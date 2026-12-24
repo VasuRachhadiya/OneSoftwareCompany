@@ -9,6 +9,7 @@ import { BossCommandBar } from '@/components/hud/BossCommandBar';
 import { LivePreviewModal } from '@/components/hud/LivePreviewModal';
 import { SettingsModal } from '@/components/hud/SettingsModal';
 import { ActivityDrawer } from '@/components/hud/ActivityDrawer';
+import { ReceptionistPanel } from '@/components/hud/ReceptionistPanel';
 import { MonitorOS } from '@/components/monitor/MonitorOS';
 import { useStudioStore } from '@/store/useStudioStore';
 import { useConsentStore } from '@/compliance/consentStore';
@@ -67,6 +68,9 @@ export function StudioShell() {
 
       {/* Slide-over Collaboration Stream Drawer */}
       <ActivityDrawer />
+
+      {/* Interactive Receptionist Command Panel */}
+      <ReceptionistPanel />
 
       {/* Live Preview & Export Modal */}
       <LivePreviewModal />

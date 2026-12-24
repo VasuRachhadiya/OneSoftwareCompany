@@ -27,7 +27,6 @@ export function createWoodFloorCanvas(theme: ThemeMode): HTMLCanvasElement {
       ctx.fillStyle = tone;
       ctx.fillRect(px + 1, py + 1, plankW - 2, plankH - 2);
 
-      // Subtle wood grain streaks
       ctx.strokeStyle = isDark ? 'rgba(0,0,0,0.16)' : 'rgba(120,82,42,0.11)';
       ctx.lineWidth = 1;
       for (let g = 0; g < 4; g++) {
@@ -54,7 +53,6 @@ export function createRugCanvas(theme: ThemeMode): HTMLCanvasElement {
   ctx.fillStyle = isDark ? '#242c3c' : '#c9ced6';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle woven noise crosshatch
   ctx.fillStyle = isDark ? 'rgba(255,255,255,0.035)' : 'rgba(30,41,59,0.045)';
   for (let y = 0; y < 512; y += 6) {
     ctx.fillRect(0, y, 512, 2);
@@ -63,7 +61,6 @@ export function createRugCanvas(theme: ThemeMode): HTMLCanvasElement {
     ctx.fillRect(x, 0, 2, 512);
   }
 
-  // Concentric tailored border rings
   ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.22)' : 'rgba(71,85,105,0.22)';
   ctx.lineWidth = 12;
   ctx.beginPath();
@@ -89,7 +86,6 @@ export function createSkylineCanvas(theme: ThemeMode): HTMLCanvasElement {
 
   const isDark = theme === 'dark';
 
-  // Sky gradient
   const sky = ctx.createLinearGradient(0, 0, 0, 512);
   if (isDark) {
     sky.addColorStop(0, '#0f172a');
@@ -105,7 +101,6 @@ export function createSkylineCanvas(theme: ThemeMode): HTMLCanvasElement {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 1024, 512);
 
-  // Soft sun/moon glow or clouds
   if (isDark) {
     const glow = ctx.createRadialGradient(780, 120, 8, 780, 120, 160);
     glow.addColorStop(0, 'rgba(254, 243, 199, 0.9)');
@@ -114,7 +109,6 @@ export function createSkylineCanvas(theme: ThemeMode): HTMLCanvasElement {
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, 1024, 512);
 
-    // Subtle stars
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     for (let s = 0; s < 48; s++) {
       ctx.beginPath();
@@ -122,7 +116,6 @@ export function createSkylineCanvas(theme: ThemeMode): HTMLCanvasElement {
       ctx.fill();
     }
   } else {
-    // Soft daylight clouds
     ctx.fillStyle = 'rgba(255,255,255,0.62)';
     const clouds = [
       [160, 120, 68], [210, 114, 50], [115, 130, 42],
@@ -136,7 +129,6 @@ export function createSkylineCanvas(theme: ThemeMode): HTMLCanvasElement {
     });
   }
 
-  // Distant skyline silhouette layer
   const farColor = isDark ? '#1e2638' : '#b7cbe0';
   ctx.fillStyle = farColor;
   let bx = 0;
@@ -147,7 +139,6 @@ export function createSkylineCanvas(theme: ThemeMode): HTMLCanvasElement {
     bx += bw;
   }
 
-  // Foreground office towers with windows
   const nearColor = isDark ? '#121826' : '#8fa9c4';
   const winLit = isDark ? '#fde68a' : '#eaf4fc';
   const winDim = isDark ? '#1e293b' : '#718dab';
@@ -159,13 +150,11 @@ export function createSkylineCanvas(theme: ThemeMode): HTMLCanvasElement {
     ctx.fillStyle = nearColor;
     ctx.fillRect(bx, topY, bw - 6, bh);
 
-    // Subtle sunlit edge in light mode
     if (!isDark) {
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
       ctx.fillRect(bx, topY, 6, bh);
     }
 
-    // Tower windows grid
     const cols = Math.floor((bw - 18) / 10);
     const rows = Math.floor((bh - 18) / 14);
     for (let r = 0; r < rows; r++) {
@@ -192,7 +181,6 @@ export function createWhiteboardCanvas(): HTMLCanvasElement {
   ctx.fillStyle = '#f8fafc';
   ctx.fillRect(0, 0, 768, 384);
 
-  // Subtle dot grid
   ctx.fillStyle = '#cbd5e1';
   for (let y = 24; y < 384; y += 24) {
     for (let x = 24; x < 768; x += 24) {
@@ -200,7 +188,6 @@ export function createWhiteboardCanvas(): HTMLCanvasElement {
     }
   }
 
-  // Board heading
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 24px system-ui, sans-serif';
   ctx.fillText('Q1 PRODUCT ROADMAP  ·  SPRINT BOARD', 32, 48);
@@ -211,7 +198,6 @@ export function createWhiteboardCanvas(): HTMLCanvasElement {
   ctx.lineTo(736, 62);
   ctx.stroke();
 
-  // Columns
   const cols = ['BACKLOG', 'IN PROGRESS', 'SHIPPED'];
   cols.forEach((label, i) => {
     const cx = 36 + i * 240;
@@ -227,12 +213,11 @@ export function createWhiteboardCanvas(): HTMLCanvasElement {
     }
   });
 
-  // Colorful sticky notes
   const stickies = [
     { x: 38, y: 112, c: '#fef08a', t: 'Auth Flow' },
     { x: 128, y: 120, c: '#fbcfe8', t: 'Brand Kit' },
     { x: 46, y: 204, c: '#bae6fd', t: 'API Spec' },
-    { x: 278, y: 114, c: '#bbf7d0', t: '3D Table' },
+    { x: 278, y: 114, c: '#bbf7d0', t: '3D Office' },
     { x: 368, y: 124, c: '#fed7aa', t: 'UI System' },
     { x: 288, y: 208, c: '#ddd6fe', t: 'QA Suite' },
     { x: 518, y: 112, c: '#bbf7d0', t: 'Live Site' },
@@ -249,7 +234,6 @@ export function createWhiteboardCanvas(): HTMLCanvasElement {
     ctx.fillText(s.t, s.x + 10, s.y + 38);
   });
 
-  // Marker sketch flow arrow
   ctx.strokeStyle = '#0284c7';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -263,50 +247,140 @@ export function createWhiteboardCanvas(): HTMLCanvasElement {
   return canvas;
 }
 
-/** Framed geometric poster art for office accent walls */
-export function createWallArtCanvas(variant: 'a' | 'b'): HTMLCanvasElement {
+/** Framed gallery paintings for walls & Boss cabin */
+export function createWallArtCanvas(variant: 'a' | 'b' | 'c' | 'd'): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = 320;
-  canvas.height = 420;
+  canvas.width = 400;
+  canvas.height = 500;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
-  ctx.fillStyle = variant === 'a' ? '#f5f0e8' : '#101828';
-  ctx.fillRect(0, 0, 320, 420);
-
   if (variant === 'a') {
+    ctx.fillStyle = '#f5f0e8';
+    ctx.fillRect(0, 0, 400, 500);
     ctx.fillStyle = '#d97706';
     ctx.beginPath();
-    ctx.arc(160, 175, 86, 0, Math.PI * 2);
+    ctx.arc(200, 210, 108, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(62, 220, 196, 12);
+    ctx.fillRect(72, 266, 256, 14);
     ctx.fillStyle = '#334155';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText('BUILD WITH', 62, 292);
-    ctx.fillText('CLARITY.', 62, 320);
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('BUILD WITH', 72, 356);
+    ctx.fillText('CLARITY.', 72, 388);
     ctx.fillStyle = '#64748b';
-    ctx.font = '12px ui-monospace, monospace';
-    ctx.fillText('STUDIO EDITION · 2026', 62, 360);
-  } else {
+    ctx.font = '14px ui-monospace, monospace';
+    ctx.fillText('STUDIO EDITION · 2026', 72, 434);
+  } else if (variant === 'b') {
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 400, 500);
     ctx.fillStyle = '#0ea5e9';
-    ctx.fillRect(52, 64, 96, 196);
+    ctx.fillRect(62, 74, 126, 224);
     ctx.fillStyle = '#8b5cf6';
     ctx.beginPath();
-    ctx.arc(204, 210, 68, 0, Math.PI * 2);
+    ctx.arc(256, 250, 82, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 22px sans-serif';
-    ctx.fillText('SHIP FAST.', 52, 326);
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('SHIP FAST.', 62, 388);
     ctx.fillStyle = '#94a3b8';
-    ctx.font = '12px ui-monospace, monospace';
-    ctx.fillText('ONE SOFTWARE COMPANY', 52, 356);
+    ctx.font = '14px ui-monospace, monospace';
+    ctx.fillText('ONE SOFTWARE COMPANY', 62, 424);
+  } else if (variant === 'c') {
+    // Minimalist abstract sunset mountain canvas painting
+    const grad = ctx.createLinearGradient(0, 0, 0, 500);
+    grad.addColorStop(0, '#1e3a5f');
+    grad.addColorStop(0.55, '#c2410c');
+    grad.addColorStop(1, '#fbbf24');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 400, 500);
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.arc(240, 175, 56, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.moveTo(0, 390);
+    ctx.lineTo(130, 230);
+    ctx.lineTo(255, 345);
+    ctx.lineTo(340, 260);
+    ctx.lineTo(400, 340);
+    ctx.lineTo(400, 500);
+    ctx.lineTo(0, 500);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // Modern abstract emerald/gold canvas painting for CEO Cabin
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(0, 0, 400, 500);
+    ctx.fillStyle = '#065f46';
+    ctx.fillRect(36, 48, 328, 190);
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath();
+    ctx.moveTo(36, 238);
+    ctx.lineTo(220, 96);
+    ctx.lineTo(364, 238);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(200, 320, 88, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 20px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('VISION · 2026', 200, 456);
+    ctx.textAlign = 'left';
   }
-
   return canvas;
 }
 
-/** Architectural brushed wall sign plaque behind the main conference table */
+/** Analog wall clock face texture with numerals & hour/minute tick marks */
+export function createClockFaceCanvas(theme: ThemeMode): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+
+  const isDark = theme === 'dark';
+  ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+  ctx.beginPath();
+  ctx.arc(256, 256, 252, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ticks
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+    const isHour = i % 5 === 0;
+    const rOuter = 232;
+    const rInner = isHour ? 202 : 218;
+    ctx.strokeStyle = isHour ? (isDark ? '#e2e8f0' : '#0f172a') : '#64748b';
+    ctx.lineWidth = isHour ? 7 : 3;
+    ctx.beginPath();
+    ctx.moveTo(256 + Math.cos(a) * rInner, 256 + Math.sin(a) * rInner);
+    ctx.lineTo(256 + Math.cos(a) * rOuter, 256 + Math.sin(a) * rOuter);
+    ctx.stroke();
+  }
+
+  // Hour numerals
+  ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+  ctx.font = 'bold 42px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let h = 1; h <= 12; h++) {
+    const a = (h / 12) * Math.PI * 2 - Math.PI / 2;
+    ctx.fillText(String(h), 256 + Math.cos(a) * 168, 256 + Math.sin(a) * 168);
+  }
+
+  ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
+  ctx.font = 'bold 18px ui-monospace, monospace';
+  ctx.fillText('OSC · HQ', 256, 336);
+  return canvas;
+}
+
+/** Architectural brushed wall sign plaque */
 export function createCompanySignCanvas(theme: ThemeMode): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
@@ -331,5 +405,27 @@ export function createCompanySignCanvas(theme: ThemeMode): HTMLCanvasElement {
   ctx.font = 'bold 24px ui-monospace, monospace';
   ctx.fillText('AUTONOMOUS AI ENGINEERING STUDIO  ·  FLOOR 14', 512, 144);
 
+  return canvas;
+}
+
+export function createPlaqueCanvas(title: string, subtitle: string, accent = '#fbbf24'): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 140;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 640, 140);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, 624, 124);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 40px system-ui, sans-serif';
+  ctx.fillText(title, 320, 56);
+  ctx.fillStyle = accent;
+  ctx.font = 'bold 20px ui-monospace, monospace';
+  ctx.fillText(subtitle, 320, 102);
   return canvas;
 }

@@ -14,79 +14,52 @@ import { safeLogError } from '@/compliance/piiScrubber';
 import { AgentWorkstationMeta } from '@/types/studio';
 
 interface SceneControllerProps {
-  tableGroupRef: React.RefObject<THREE.Group | null>;
-  tableRotVelRef: React.MutableRefObject<number>;
-  targetTableRotRef: React.MutableRefObject<number | null>;
+  orbitYawRef: React.MutableRefObject<number>;
+  orbitVelRef: React.MutableRefObject<number>;
   elevRef: React.MutableRefObject<number>;
   zoomDistRef: React.MutableRefObject<number>;
 }
 
 function CameraAndTableRig({
-  tableGroupRef,
-  tableRotVelRef,
-  targetTableRotRef,
+  orbitYawRef,
+  orbitVelRef,
   elevRef,
   zoomDistRef,
 }: SceneControllerProps) {
   const { camera } = useThree();
   const viewMode = useStudioStore((s) => s.viewMode);
+  const cameraTarget = useStudioStore((s) => s.cameraTarget);
   const selectedAgentId = useStudioStore((s) => s.selectedAgentId);
   const setViewMode = useStudioStore((s) => s.setViewMode);
-  const isRunning = useStudioStore((s) => s.isRunning);
 
   const lookAtCurrentRef = useRef(new THREE.Vector3(0, 0.4, 0));
-  const desiredPosRef = useRef(new THREE.Vector3(0, 3.6, 8.8));
+  const desiredPosRef = useRef(new THREE.Vector3(0, 3.2, 8.6));
   const desiredLookRef = useRef(new THREE.Vector3(0, 0.4, 0));
   const focusProgressRef = useRef(0);
 
-  // When focusing an agent, smoothly rotate the table so that workstation aligns straight to camera (+Z)
+  // Align camera orbit yaw to the selected workstation so Back to Table pulls out cleanly
   useEffect(() => {
     if ((viewMode === 'focusing' || viewMode === 'monitor') && selectedAgentId) {
-      const targetAngle = -AGENT_MAP[selectedAgentId].angle;
-      const curRot = tableGroupRef.current?.rotation.y ?? 0;
-      let diff = ((targetAngle - curRot + Math.PI) % (Math.PI * 2)) - Math.PI;
-      if (diff < -Math.PI) diff += Math.PI * 2;
-      targetTableRotRef.current = curRot + diff;
-      tableRotVelRef.current = 0;
+      orbitYawRef.current = AGENT_MAP[selectedAgentId].angle;
+      orbitVelRef.current = 0;
       focusProgressRef.current = 0;
     } else if (viewMode === 'table') {
-      targetTableRotRef.current = null;
       focusProgressRef.current = 0;
     }
-  }, [viewMode, selectedAgentId, tableGroupRef, targetTableRotRef, tableRotVelRef]);
+  }, [viewMode, selectedAgentId, orbitYawRef, orbitVelRef]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    const table = tableGroupRef.current;
 
-    if (table) {
-      if (targetTableRotRef.current !== null) {
-        table.rotation.y = THREE.MathUtils.lerp(
-          table.rotation.y,
-          targetTableRotRef.current,
-          Math.min(1, dt * 6.5)
-        );
-      } else {
-        // Momentum spinning + ultra-gentle idle turntable drift when running? Only when dragging or running gently
-        table.rotation.y += tableRotVelRef.current * dt;
-        tableRotVelRef.current *= Math.exp(-4.6 * dt);
-        if (Math.abs(tableRotVelRef.current) < 0.0005) {
-          tableRotVelRef.current = isRunning && viewMode === 'table' ? 0.055 : 0;
-        }
-      }
-    }
-
-    if ((viewMode === 'focusing' || viewMode === 'monitor') && selectedAgentId && table) {
-      // Compute world position right in front of the selected curved monitor
+    if ((viewMode === 'focusing' || viewMode === 'monitor') && selectedAgentId) {
+      // Zoom straight in front of the selected stationary curved monitor (ahead of chair & seated employee!)
       const meta = AGENT_MAP[selectedAgentId];
-      const worldAngle = meta.angle + table.rotation.y;
+      const worldAngle = meta.angle;
       const wx = Math.sin(worldAngle) * WORKSTATION_RADIUS;
       const wz = Math.cos(worldAngle) * WORKSTATION_RADIUS;
-
       const forwardX = Math.sin(worldAngle);
       const forwardZ = Math.cos(worldAngle);
 
-      // Stand ~1.16m straight in front of curved monitor (comfortably ahead of chair backrest!)
       desiredPosRef.current.set(wx + forwardX * 1.16, MONITOR_LOCAL_POS[1] + 0.12, wz + forwardZ * 1.16);
       desiredLookRef.current.set(wx, MONITOR_LOCAL_POS[1], wz);
 
@@ -101,16 +74,48 @@ function CameraAndTableRig({
           setViewMode('monitor');
         }
       }
-    } else {
-      // Panoramic circular studio table orbit view
-      const dist = zoomDistRef.current;
-      const elev = elevRef.current;
-      desiredPosRef.current.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist);
-      desiredLookRef.current.set(0, 0.36, 0);
-      camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 5.2));
-      lookAtCurrentRef.current.lerp(desiredLookRef.current, Math.min(1, dt * 6.0));
-      camera.lookAt(lookAtCurrentRef.current);
+      return;
     }
+
+    if (cameraTarget === 'bossCabin') {
+      // Glide cleanly to inspect the private glass Boss / CEO Cabin
+      desiredPosRef.current.set(3.2, 1.35, 7.6);
+      desiredLookRef.current.set(10.2, 0.6, 10.6);
+      camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 4.2));
+      lookAtCurrentRef.current.lerp(desiredLookRef.current, Math.min(1, dt * 4.8));
+      camera.lookAt(lookAtCurrentRef.current);
+      return;
+    }
+
+    if (cameraTarget === 'reception') {
+      // Glide cleanly to greet the Receptionist at the front desk
+      desiredPosRef.current.set(-4.2, 1.05, -4.4);
+      desiredLookRef.current.set(-7.8, 0.35, -9.8);
+      camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 4.2));
+      lookAtCurrentRef.current.lerp(desiredLookRef.current, Math.min(1, dt * 4.8));
+      camera.lookAt(lookAtCurrentRef.current);
+      return;
+    }
+
+    // TRUE 360-DEGREE OFFICE ORBIT: drag/scroll orbits the camera smoothly all around the entire 3D office!
+    orbitYawRef.current += orbitVelRef.current * dt;
+    orbitVelRef.current *= Math.exp(-4.6 * dt);
+    if (Math.abs(orbitVelRef.current) < 0.0005) {
+      orbitVelRef.current = 0;
+    }
+
+    const dist = zoomDistRef.current;
+    const elev = elevRef.current;
+    const horiz = Math.cos(elev) * dist;
+    desiredPosRef.current.set(
+      Math.sin(orbitYawRef.current) * horiz,
+      Math.sin(elev) * dist,
+      Math.cos(orbitYawRef.current) * horiz
+    );
+    desiredLookRef.current.set(0, 0.36, 0);
+    camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 6.5));
+    lookAtCurrentRef.current.lerp(desiredLookRef.current, Math.min(1, dt * 6.8));
+    camera.lookAt(lookAtCurrentRef.current);
   });
 
   return null;
@@ -155,10 +160,11 @@ export default function OfficeScene() {
   const isRunning = useStudioStore((s) => s.isRunning);
   const viewMode = useStudioStore((s) => s.viewMode);
   const focusAgent = useStudioStore((s) => s.focusAgent);
+  const cameraTarget = useStudioStore((s) => s.cameraTarget);
+  const setCameraTarget = useStudioStore((s) => s.setCameraTarget);
 
-  const tableGroupRef = useRef<THREE.Group | null>(null);
-  const tableRotVelRef = useRef(0);
-  const targetTableRotRef = useRef<number | null>(null);
+  const orbitYawRef = useRef(0);
+  const orbitVelRef = useRef(0);
   const elevRef = useRef(0.32); // Low cinematic eye-level framing table, chairs, sofa lounge, reception & skyline
   const zoomDistRef = useRef(9.1);
 
@@ -184,7 +190,6 @@ export default function OfficeScene() {
       moved: 0,
     };
     isDraggingRef.current = false;
-    targetTableRotRef.current = null;
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -198,13 +203,12 @@ export default function OfficeScene() {
     if (pointerDownRef.current.moved > 6) {
       isDraggingRef.current = true;
       setCursorGrabbing(true);
+      if (cameraTarget !== 'table') setCameraTarget('table');
     }
 
-    // Spin circular table smoothly around Y axis + gentle vertical camera tilt
-    if (tableGroupRef.current) {
-      tableGroupRef.current.rotation.y += dx * 0.0068;
-      tableRotVelRef.current = dx * 0.24;
-    }
+    // Orbit 360 degrees smoothly around the entire 3D office (walls, table, reception, cabin, lounge!)
+    orbitYawRef.current -= dx * 0.0068;
+    orbitVelRef.current = -dx * 0.22;
     elevRef.current = THREE.MathUtils.clamp(elevRef.current + dy * 0.0032, 0.16, 0.46);
   };
 
@@ -219,16 +223,14 @@ export default function OfficeScene() {
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (viewMode !== 'table') return;
-    targetTableRotRef.current = null;
+    if (cameraTarget !== 'table') setCameraTarget('table');
     if (e.ctrlKey || e.metaKey) {
       zoomDistRef.current = THREE.MathUtils.clamp(zoomDistRef.current + e.deltaY * 0.01, 5.8, 11.2);
     } else {
-      // Smoothly spin table around its vertical axis on scroll wheel
+      // Smoothly orbit 360° around the entire 3D office on scroll wheel
       const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.0012;
-      if (tableGroupRef.current) {
-        tableGroupRef.current.rotation.y += delta;
-      }
-      tableRotVelRef.current = THREE.MathUtils.clamp(tableRotVelRef.current + delta * 18, -4.5, 4.5);
+      orbitYawRef.current += delta;
+      orbitVelRef.current = THREE.MathUtils.clamp(orbitVelRef.current + delta * 16, -4.5, 4.5);
     }
   };
 
@@ -254,7 +256,7 @@ export default function OfficeScene() {
         >
           <StudioEnvironment theme={theme} />
 
-          <group ref={tableGroupRef}>
+          <group>
             <CircularTable theme={theme} isRunning={isRunning} />
             {AGENTS.map((meta) => (
               <Workstation
@@ -269,9 +271,8 @@ export default function OfficeScene() {
           </group>
 
           <CameraAndTableRig
-            tableGroupRef={tableGroupRef}
-            tableRotVelRef={tableRotVelRef}
-            targetTableRotRef={targetTableRotRef}
+            orbitYawRef={orbitYawRef}
+            orbitVelRef={orbitVelRef}
             elevRef={elevRef}
             zoomDistRef={zoomDistRef}
           />

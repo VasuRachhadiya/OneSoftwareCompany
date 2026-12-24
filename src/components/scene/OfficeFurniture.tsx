@@ -1,8 +1,15 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { FLOOR_Y } from '@/components/scene/constants';
+import {
+  createClockFaceCanvas,
+  createPlaqueCanvas,
+  createWallArtCanvas,
+} from '@/components/scene/officeTextures';
+import { useStudioStore } from '@/store/useStudioStore';
 import { ThemeMode } from '@/types/studio';
 
 interface ExecutiveChairProps {
@@ -149,7 +156,17 @@ function createReceptionSignCanvas(theme: ThemeMode): HTMLCanvasElement {
 }
 
 /** Stylized welcoming 3D receptionist figure standing professionally behind the reception desk */
-function ReceptionistFigure({ position }: { position: [number, number, number] }) {
+function ReceptionistFigure({ position, waving }: { position: [number, number, number]; waving: boolean }) {
+  const rightArmRef = useRef<THREE.Mesh>(null);
+  useFrame((state) => {
+    if (rightArmRef.current) {
+      rightArmRef.current.rotation.z = waving
+        ? -2.25 + Math.sin(state.clock.elapsedTime * 9) * 0.25
+        : -0.22;
+      rightArmRef.current.rotation.x = waving ? -0.25 : -0.45;
+    }
+  });
+
   return (
     <group position={position}>
       {/* Tailored shoes on floor */}
@@ -179,12 +196,12 @@ function ReceptionistFigure({ position }: { position: [number, number, number] }
         <boxGeometry args={[0.045, 0.06, 0.015]} />
         <meshStandardMaterial color="#fbbf24" metalness={0.8} roughness={0.25} />
       </mesh>
-      {/* Left & Right welcoming arms */}
+      {/* Left & Right welcoming arms (right waves when Boss sends a command!) */}
       <mesh position={[-0.24, 1.02, 0.08]} rotation={[-0.45, 0, 0.22]} castShadow>
         <capsuleGeometry args={[0.055, 0.34, 6, 10]} />
         <meshStandardMaterial color="#1e3a5f" roughness={0.62} />
       </mesh>
-      <mesh position={[0.24, 1.02, 0.08]} rotation={[-0.45, 0, -0.22]} castShadow>
+      <mesh ref={rightArmRef} position={[0.24, 1.12, 0.08]} rotation={[-0.45, 0, -0.22]} castShadow>
         <capsuleGeometry args={[0.055, 0.34, 6, 10]} />
         <meshStandardMaterial color="#1e3a5f" roughness={0.62} />
       </mesh>
@@ -233,7 +250,7 @@ function ReceptionistFigure({ position }: { position: [number, number, number] }
   );
 }
 
-/** Cinematic lobby Reception Area tucked cleanly in the back-left corner */
+/** Interactive Reception Area — click her desk to send direct Boss commands to the Receptionist */
 export function ReceptionArea({
   position,
   rotationY,
@@ -244,16 +261,62 @@ export function ReceptionArea({
   theme: ThemeMode;
 }) {
   const isDark = theme === 'dark';
+  const receptionOpen = useStudioStore((s) => s.receptionOpen);
+  const receptionStatus = useStudioStore((s) => s.receptionStatus);
+  const setReceptionOpen = useStudioStore((s) => s.setReceptionOpen);
+
   const signTex = useMemo(() => {
     const tex = new THREE.CanvasTexture(createReceptionSignCanvas(theme));
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }, [theme]);
 
-  useEffect(() => () => signTex.dispose(), [signTex]);
+  const bubbleTex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 96;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = isDark ? 'rgba(9, 14, 26, 0.94)' : 'rgba(255, 255, 255, 0.96)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.fillRect(6, 6, 500, 84);
+      ctx.strokeRect(6, 6, 500, 84);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 18px ui-monospace, monospace';
+      ctx.fillText('RECEPTIONIST · CLICK TO COMMAND', 256, 32);
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.font = 'bold 20px system-ui, sans-serif';
+      ctx.fillText(receptionStatus.slice(0, 34), 256, 64);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, [isDark, receptionStatus]);
+
+  useEffect(() => () => {
+    signTex.dispose();
+    bubbleTex.dispose();
+  }, [signTex, bubbleTex]);
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group
+      position={position}
+      rotation={[0, rotationY, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        setReceptionOpen(true);
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        if (typeof document !== 'undefined') document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        if (typeof document !== 'undefined') document.body.style.cursor = 'grab';
+      }}
+    >
       {/* Warm reception area marble runner base */}
       <mesh position={[0, 0.01, 0.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[5.4, 3.6]} />
@@ -309,8 +372,14 @@ export function ReceptionArea({
         </mesh>
       </group>
 
-      {/* Welcoming Receptionist standing right behind the desk */}
-      <ReceptionistFigure position={[0.1, 0, -0.35]} />
+      {/* Welcoming Receptionist standing right behind the desk (waves when Boss talks to her!) */}
+      <ReceptionistFigure position={[0.1, 0, -0.35]} waving={receptionOpen} />
+
+      {/* Floating Receptionist status / command bubble */}
+      <mesh position={[0.1, 2.22, 0.02]}>
+        <planeGeometry args={[2.1, 0.39]} />
+        <meshBasicMaterial map={bubbleTex} transparent toneMapped={false} />
+      </mesh>
 
       {/* Backlit welcome panel behind reception */}
       <mesh position={[0, 2.35, -1.15]}>
@@ -507,6 +576,351 @@ export function CoffeeBar({
       <mesh position={[0.98, 1.34, -0.05]}>
         <cylinderGeometry args={[0.09, 0.11, 0.36, 14]} />
         <meshStandardMaterial color="#bae6fd" transparent opacity={0.68} roughness={0.12} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Wall-mounted modern split Inverter Air Conditioner unit */
+export function AirConditioner({
+  position,
+  rotationY = 0,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+}) {
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Main white inverter chassis */}
+      <mesh castShadow>
+        <boxGeometry args={[2.2, 0.56, 0.44]} />
+        <meshStandardMaterial color="#f1f5f9" roughness={0.32} metalness={0.08} />
+      </mesh>
+      {/* Front subtle beveled louver panel */}
+      <mesh position={[0, -0.02, 0.225]}>
+        <boxGeometry args={[2.14, 0.44, 0.03]} />
+        <meshStandardMaterial color="#e2e8f0" roughness={0.28} />
+      </mesh>
+      {/* Dark horizontal vent outlet & deflector vane */}
+      <mesh position={[0, -0.2, 0.215]}>
+        <boxGeometry args={[1.96, 0.1, 0.06]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, -0.21, 0.25]} rotation={[0.35, 0, 0]}>
+        <boxGeometry args={[1.94, 0.04, 0.06]} />
+        <meshStandardMaterial color="#cbd5e1" roughness={0.3} />
+      </mesh>
+      {/* Cool glowing LED temp display indicator */}
+      <mesh position={[0.78, 0.06, 0.244]}>
+        <boxGeometry args={[0.24, 0.1, 0.01]} />
+        <meshBasicMaterial color="#0f172a" />
+      </mesh>
+      <mesh position={[0.78, 0.06, 0.252]}>
+        <boxGeometry args={[0.14, 0.045, 0.01]} />
+        <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.6} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Working 3D Analog Wall Clock with live hour, minute & second hands synced to local time */
+export function WallClock({
+  position,
+  rotationY = 0,
+  theme,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+  theme: ThemeMode;
+}) {
+  const hourRef = useRef<THREE.Mesh>(null);
+  const minRef = useRef<THREE.Mesh>(null);
+  const secRef = useRef<THREE.Mesh>(null);
+
+  const faceTex = useMemo(() => {
+    const tex = new THREE.CanvasTexture(createClockFaceCanvas(theme));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, [theme]);
+
+  useEffect(() => () => faceTex.dispose(), [faceTex]);
+
+  useFrame(() => {
+    const now = new Date();
+    const s = now.getSeconds() + now.getMilliseconds() / 1000;
+    const m = now.getMinutes() + s / 60;
+    const h = (now.getHours() % 12) + m / 60;
+    if (secRef.current) secRef.current.rotation.z = -(s / 60) * Math.PI * 2;
+    if (minRef.current) minRef.current.rotation.z = -(m / 60) * Math.PI * 2;
+    if (hourRef.current) hourRef.current.rotation.z = -(h / 12) * Math.PI * 2;
+  });
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Metallic outer bezel rim */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <cylinderGeometry args={[0.68, 0.7, 0.1, 32]} />
+        <meshStandardMaterial color={theme === 'dark' ? '#b49463' : '#334155'} metalness={0.82} roughness={0.28} />
+      </mesh>
+      {/* Dial face */}
+      <mesh position={[0, 0, 0.055]}>
+        <circleGeometry args={[0.62, 32]} />
+        <meshBasicMaterial map={faceTex} />
+      </mesh>
+      {/* Hour hand */}
+      <mesh ref={hourRef} position={[0, 0, 0.07]}>
+        <boxGeometry args={[0.04, 0.34, 0.015]} />
+        <meshStandardMaterial color={theme === 'dark' ? '#f8fafc' : '#0f172a'} />
+      </mesh>
+      {/* Minute hand */}
+      <mesh ref={minRef} position={[0, 0, 0.08]}>
+        <boxGeometry args={[0.028, 0.46, 0.015]} />
+        <meshStandardMaterial color={theme === 'dark' ? '#cbd5e1' : '#334155'} />
+      </mesh>
+      {/* Second hand */}
+      <mesh ref={secRef} position={[0, 0, 0.092]}>
+        <boxGeometry args={[0.014, 0.5, 0.012]} />
+        <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.4} />
+      </mesh>
+      {/* Center cap pin */}
+      <mesh position={[0, 0, 0.105]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.04, 0.04, 0.02, 16]} />
+        <meshStandardMaterial color="#b49463" metalness={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Framed gallery painting with walnut/dark frame */
+export function GalleryPainting({
+  position,
+  rotationY = 0,
+  variant,
+  width = 1.9,
+  height = 2.35,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+  variant: 'a' | 'b' | 'c' | 'd';
+  width?: number;
+  height?: number;
+}) {
+  const tex = useMemo(() => {
+    const t = new THREE.CanvasTexture(createWallArtCanvas(variant));
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, [variant]);
+  useEffect(() => () => tex.dispose(), [tex]);
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      <mesh castShadow>
+        <boxGeometry args={[width + 0.16, height + 0.16, 0.08]} />
+        <meshStandardMaterial color="#1f2937" roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 0, 0.046]}>
+        <planeGeometry args={[width, height]} />
+        <meshStandardMaterial map={tex} roughness={0.55} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Main Glass Double Entrance Door with glowing security card reader */
+export function MainEntranceDoor({
+  position,
+  rotationY = 0,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+}) {
+  const plaqueTex = useMemo(() => {
+    const t = new THREE.CanvasTexture(createPlaqueCanvas('MAIN ENTRANCE', 'SECURITY CHECK · FLOOR 14', '#10b981'));
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  useEffect(() => () => plaqueTex.dispose(), [plaqueTex]);
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Outer dark aluminum door frame */}
+      {[-1.55, 1.55].map((fx) => (
+        <mesh key={fx} position={[fx, 1.75, 0]}>
+          <boxGeometry args={[0.16, 3.5, 0.22]} />
+          <meshStandardMaterial color="#1e293b" metalness={0.78} roughness={0.3} />
+        </mesh>
+      ))}
+      <mesh position={[0, 3.5, 0]}>
+        <boxGeometry args={[3.26, 0.18, 0.22]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.78} roughness={0.3} />
+      </mesh>
+      {/* Glass double door leaves */}
+      {[-0.73, 0.73].map((dx) => (
+        <group key={dx} position={[dx, 1.7, 0]}>
+          <mesh>
+            <boxGeometry args={[1.4, 3.3, 0.06]} />
+            <meshStandardMaterial color="#bae6fd" transparent opacity={0.22} roughness={0.08} metalness={0.25} />
+          </mesh>
+          {/* Metallic horizontal push handle */}
+          <mesh position={[dx < 0 ? 0.52 : -0.52, -0.1, 0.07]}>
+            <cylinderGeometry args={[0.025, 0.025, 0.85, 8]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.2} />
+          </mesh>
+        </group>
+      ))}
+      {/* Green LED security card reader beside door */}
+      <mesh position={[1.82, 1.4, 0.08]}>
+        <boxGeometry args={[0.16, 0.26, 0.08]} />
+        <meshStandardMaterial color="#0f172a" roughness={0.4} />
+      </mesh>
+      <mesh position={[1.82, 1.45, 0.13]}>
+        <boxGeometry args={[0.08, 0.04, 0.02]} />
+        <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={1.8} toneMapped={false} />
+      </mesh>
+      {/* Entrance transom sign */}
+      <mesh position={[0, 4.02, 0.08]}>
+        <boxGeometry args={[2.5, 0.55, 0.06]} />
+        <meshStandardMaterial map={plaqueTex} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Private Glass-Enclosed Boss / CEO Executive Cabin */
+export function BossCabin({
+  position,
+  rotationY = 0,
+  theme,
+}: {
+  position: [number, number, number];
+  rotationY?: number;
+  theme: ThemeMode;
+}) {
+  const isDark = theme === 'dark';
+  const frame = isDark ? '#1e293b' : '#334155';
+  const walnut = isDark ? '#2f2118' : '#7c5338';
+
+  const plaqueTex = useMemo(() => {
+    const t = new THREE.CanvasTexture(createPlaqueCanvas('BOSS · CEO CABIN', 'EXECUTIVE OFFICE', '#fbbf24'));
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  useEffect(() => () => plaqueTex.dispose(), [plaqueTex]);
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]}>
+      {/* Executive dark wool carpet floor inside cabin */}
+      <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[5.8, 4.8]} />
+        <meshStandardMaterial color={isDark ? '#282321' : '#cbd5e1'} roughness={0.94} />
+      </mesh>
+
+      {/* Glass cabin front wall (+Z) with framed aluminum mullions & CEO door */}
+      <mesh position={[-1.4, 2.25, 2.4]}>
+        <planeGeometry args={[3.0, 4.5]} />
+        <meshStandardMaterial color="#e0f2fe" transparent opacity={0.13} roughness={0.08} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[1.9, 2.25, 2.4]}>
+        <planeGeometry args={[2.0, 4.5]} />
+        <meshStandardMaterial color="#e0f2fe" transparent opacity={0.13} roughness={0.08} side={THREE.DoubleSide} />
+      </mesh>
+      {/* Right side glass wall (+X) */}
+      <mesh position={[2.9, 2.25, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[4.8, 4.5]} />
+        <meshStandardMaterial color="#e0f2fe" transparent opacity={0.13} roughness={0.08} side={THREE.DoubleSide} />
+      </mesh>
+
+      {/* Aluminum framing beams */}
+      {[-2.9, 0.1, 1.1, 2.9].map((mx) => (
+        <mesh key={mx} position={[mx, 2.25, 2.4]}>
+          <boxGeometry args={[0.1, 4.5, 0.12]} />
+          <meshStandardMaterial color={frame} metalness={0.8} roughness={0.3} />
+        </mesh>
+      ))}
+      <mesh position={[0, 4.5, 2.4]}>
+        <boxGeometry args={[5.92, 0.14, 0.14]} />
+        <meshStandardMaterial color={frame} metalness={0.8} roughness={0.3} />
+      </mesh>
+      <mesh position={[2.9, 4.5, 0]}>
+        <boxGeometry args={[0.14, 0.14, 4.92]} />
+        <meshStandardMaterial color={frame} metalness={0.8} roughness={0.3} />
+      </mesh>
+      {/* Gold brushed CEO Cabin sign plaque above glass front */}
+      <mesh position={[0.6, 4.86, 2.45]}>
+        <boxGeometry args={[2.3, 0.5, 0.06]} />
+        <meshStandardMaterial map={plaqueTex} />
+      </mesh>
+
+      {/* CEO L-Shaped dark walnut executive desk */}
+      <mesh position={[-0.6, 1.0, -0.35]} castShadow receiveShadow>
+        <boxGeometry args={[2.9, 0.1, 1.2]} />
+        <meshStandardMaterial color={walnut} roughness={0.36} />
+      </mesh>
+      <mesh position={[0.65, 1.0, 0.55]} castShadow>
+        <boxGeometry args={[0.9, 0.1, 1.3]} />
+        <meshStandardMaterial color={walnut} roughness={0.36} />
+      </mesh>
+      <mesh position={[-1.95, 0.5, -0.35]} castShadow>
+        <boxGeometry args={[0.14, 1.0, 1.1]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.7} />
+      </mesh>
+      <mesh position={[0.72, 0.5, -0.35]} castShadow>
+        <boxGeometry args={[0.14, 1.0, 1.1]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.7} />
+      </mesh>
+      {/* Dual ultrawide CEO monitor & brass desk lamp */}
+      <mesh position={[-0.6, 1.44, -0.5]} castShadow>
+        <boxGeometry args={[1.38, 0.56, 0.04]} />
+        <meshStandardMaterial color="#0f172a" roughness={0.28} />
+      </mesh>
+      <mesh position={[-0.6, 1.44, -0.47]}>
+        <planeGeometry args={[1.3, 0.48]} />
+        <meshBasicMaterial color="#1e3a5f" />
+      </mesh>
+      {/* Glowing tiny brass desk lamp */}
+      <mesh position={[0.45, 1.25, -0.45]}>
+        <cylinderGeometry args={[0.04, 0.12, 0.42, 12]} />
+        <meshStandardMaterial color="#fbbf24" metalness={0.85} roughness={0.2} />
+      </mesh>
+
+      {/* Boss high-back leather executive chair */}
+      <group position={[-0.6, 0, -1.55]}>
+        <mesh position={[0, 0.62, 0]} castShadow>
+          <boxGeometry args={[0.82, 0.14, 0.78]} />
+          <meshStandardMaterial color="#1e1b18" roughness={0.48} />
+        </mesh>
+        <mesh position={[0, 1.15, -0.36]} castShadow>
+          <boxGeometry args={[0.8, 1.1, 0.12]} />
+          <meshStandardMaterial color="#1e1b18" roughness={0.48} />
+        </mesh>
+        <mesh position={[0, 0.3, 0]}>
+          <cylinderGeometry args={[0.06, 0.08, 0.58, 12]} />
+          <meshStandardMaterial color="#b49463" metalness={0.85} />
+        </mesh>
+      </group>
+
+      {/* Two visitor guest chairs in front of CEO desk */}
+      {[-1.25, -0.05].map((cx) => (
+        <group key={cx} position={[cx, 0, 1.05]} rotation={[0, Math.PI, 0]}>
+          <mesh position={[0, 0.54, 0]} castShadow>
+            <boxGeometry args={[0.64, 0.1, 0.6]} />
+            <meshStandardMaterial color="#475569" roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 0.88, -0.26]} castShadow>
+            <boxGeometry args={[0.62, 0.58, 0.08]} />
+            <meshStandardMaterial color="#475569" roughness={0.7} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Private painting inside Boss Cabin back wall */}
+      <GalleryPainting position={[-0.6, 2.55, -2.32]} variant="d" width={2.1} height={1.8} />
+
+      {/* Warm private CEO ceiling pendant light */}
+      <pointLight position={[-0.4, 3.8, -0.2]} intensity={8} distance={9} color="#fde68a" />
+      <mesh position={[-0.4, 4.15, -0.2]}>
+        <sphereGeometry args={[0.24, 16, 14]} />
+        <meshStandardMaterial color="#fff7ed" emissive="#fde68a" emissiveIntensity={1.5} toneMapped={false} />
       </mesh>
     </group>
   );

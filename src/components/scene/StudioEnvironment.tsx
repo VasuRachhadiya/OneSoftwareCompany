@@ -4,7 +4,17 @@ import React, { useEffect, useMemo } from 'react';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { FLOOR_Y } from '@/components/scene/constants';
-import { CoffeeBar, ExecutiveLounge, ReceptionArea } from '@/components/scene/OfficeFurniture';
+import {
+  AirConditioner,
+  BossCabin,
+  CoffeeBar,
+  ExecutiveLounge,
+  GalleryPainting,
+  MainEntranceDoor,
+  ReceptionArea,
+  WallClock,
+} from '@/components/scene/OfficeFurniture';
+import { CoffeeColleague, StaffPod, WatchmanFigure } from '@/components/scene/OfficePeople';
 import {
   createCompanySignCanvas,
   createRugCanvas,
@@ -455,7 +465,7 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
         </mesh>
       </group>
 
-      {/* Front wall (+Z): Glass Sprint Whiteboard + Bookshelves */}
+      {/* Front wall (+Z): Glass Sprint Whiteboard + Live Clock + AC + Main Entrance Door + Watchman */}
       <group position={[0, 0, ROOM_HALF]} rotation={[0, Math.PI, 0]}>
         <mesh position={[0, WALL_CENTER_Y, 0]} receiveShadow>
           <boxGeometry args={[ROOM_HALF * 2 + 0.4, WALL_HEIGHT, 0.28]} />
@@ -470,8 +480,37 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
           <meshStandardMaterial map={textures.board} roughness={0.22} />
         </mesh>
         <OfficeBookshelf position={[-7.8, FLOOR_Y, 0.65]} isDark={isDark} />
-        <OfficeBookshelf position={[7.8, FLOOR_Y, 0.65]} isDark={isDark} />
+
+        {/* Live Analog Wall Clock above Sprint Whiteboard */}
+        <WallClock position={[0, 4.35, 0.2]} theme={theme} />
+
+        {/* Split Inverter AC Unit mounted high on front wall */}
+        <AirConditioner position={[-7.8, 4.5, 0.35]} />
+
+        {/* Gallery painting on right side flanking entrance */}
+        <GalleryPainting position={[-5.1, 2.0, 0.2]} variant="c" width={1.7} height={2.1} />
+
+        {/* Main Glass Double Entrance Door on front-right (+Z, local x = -9.6 -> world x = +9.6? Wait: rotY = PI flips X -> local x = +8.5 is world x = -8.5!) */}
+        <MainEntranceDoor position={[8.2, FLOOR_Y, 0.18]} />
       </group>
+
+      {/* Uniformed Security Watchman / Doorman standing warmly beside the main entrance door */}
+      <WatchmanFigure position={[-5.6, FLOOR_Y, 12.1]} rotationY={Math.PI - 0.35} />
+
+      {/* Second Split Inverter AC Unit mounted high on left feature wall */}
+      <AirConditioner position={[-ROOM_HALF + 0.36, 4.55, 0]} rotationY={Math.PI / 2} />
+
+      {/* Additional framed gallery painting on left-side pier beside back window */}
+      <GalleryPainting position={[-11.2, 1.9, -ROOM_HALF + 0.22]} variant="c" width={1.9} height={2.35} />
+
+      {/* Private Glass-Enclosed Boss / CEO Executive Cabin (front-right corner bay) */}
+      <BossCabin position={[10.4, FLOOR_Y, 10.6]} rotationY={-Math.PI / 2 - 0.15} theme={theme} />
+
+      {/* Support / Operations Staff Pod (2 ambient working office staff employees, far left-front bay) */}
+      <StaffPod position={[-8.6, FLOOR_Y, 7.6]} rotationY={0.35} theme={theme} />
+
+      {/* Ambient colleague grabbing coffee near the Espresso Bar */}
+      <CoffeeColleague position={[-10.4, FLOOR_Y, 5.2]} rotationY={1.1} />
 
       {/* === MOVIE-OFFICE LIFESTYLE ZONES (ZERO obstruction of main command table!) === */}
 
