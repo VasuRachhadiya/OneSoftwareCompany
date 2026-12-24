@@ -6,7 +6,6 @@ import * as THREE from 'three';
 import { FLOOR_Y } from '@/components/scene/constants';
 import {
   AirConditioner,
-  BossCabin,
   CoffeeBar,
   ExecutiveLounge,
   GalleryPainting,
@@ -14,6 +13,13 @@ import {
   ReceptionArea,
   WallClock,
 } from '@/components/scene/OfficeFurniture';
+import {
+  BossSuite,
+  GameZone,
+  ManagerAndHrCabins,
+  SnacksAndCoffeePoint,
+  WashroomSuite,
+} from '@/components/scene/OfficeRooms';
 import { CoffeeColleague, StaffPod, WatchmanFigure } from '@/components/scene/OfficePeople';
 import {
   createCompanySignCanvas,
@@ -29,8 +35,8 @@ interface StudioEnvironmentProps {
   theme: ThemeMode;
 }
 
-const ROOM_HALF = 13.6;
-const CEILING_Y = 5.6;
+const ROOM_HALF = 18.0;
+const CEILING_Y = 5.8;
 const WALL_HEIGHT = CEILING_Y - FLOOR_Y;
 const WALL_CENTER_Y = FLOOR_Y + WALL_HEIGHT / 2;
 
@@ -150,25 +156,25 @@ function OfficeWindowWall({
 }) {
   const frameColor = isDark ? '#1e293b' : '#475569';
   const wallColor = isDark ? '#222b3b' : '#eef1f5';
-  const winWidth = 17.6;
-  const winHeight = 5.1;
+  const winWidth = 20.8;
+  const winHeight = 5.2;
   const winCenterY = FLOOR_Y + 0.92 + winHeight / 2;
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {/* Sky & city skyline panorama behind floor-to-ceiling glass */}
       <mesh position={[0, winCenterY, -0.4]}>
-        <planeGeometry args={[winWidth + 0.8, winHeight + 0.5]} />
+        <planeGeometry args={[winWidth + 1.0, winHeight + 0.6]} />
         <meshBasicMaterial map={skyTexture} toneMapped={false} />
       </mesh>
 
-      {/* Solid left/right wall piers framing panoramic windows */}
-      <mesh position={[-11.2, WALL_CENTER_Y, 0]} receiveShadow>
-        <boxGeometry args={[4.8, WALL_HEIGHT, 0.28]} />
+      {/* Solid left/right wall piers framing panoramic windows (sealed flush to ROOM_HALF=18) */}
+      <mesh position={[-14.3, WALL_CENTER_Y, 0]} receiveShadow>
+        <boxGeometry args={[7.8, WALL_HEIGHT, 0.28]} />
         <meshStandardMaterial color={wallColor} roughness={0.86} />
       </mesh>
-      <mesh position={[11.2, WALL_CENTER_Y, 0]} receiveShadow>
-        <boxGeometry args={[4.8, WALL_HEIGHT, 0.28]} />
+      <mesh position={[14.3, WALL_CENTER_Y, 0]} receiveShadow>
+        <boxGeometry args={[7.8, WALL_HEIGHT, 0.28]} />
         <meshStandardMaterial color={wallColor} roughness={0.86} />
       </mesh>
 
@@ -188,7 +194,7 @@ function OfficeWindowWall({
       </mesh>
 
       {/* Slim architectural window mullions */}
-      {[-8.8, -4.4, 0, 4.4, 8.8].map((mx) => (
+      {[-10.4, -5.2, 0, 5.2, 10.4].map((mx) => (
         <mesh key={mx} position={[mx, winCenterY, 0]}>
           <boxGeometry args={[0.14, winHeight, 0.16]} />
           <meshStandardMaterial color={frameColor} roughness={0.35} metalness={0.78} />
@@ -481,50 +487,57 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
         </mesh>
         <OfficeBookshelf position={[-7.8, FLOOR_Y, 0.65]} isDark={isDark} />
 
-        {/* Live Analog Wall Clock above Sprint Whiteboard */}
-        <WallClock position={[0, 4.35, 0.2]} theme={theme} />
+        {/* Live Working Real-Time Analog + Digital Wall Clock above Sprint Whiteboard */}
+        <WallClock position={[0, 4.45, 0.22]} theme={theme} />
 
         {/* Split Inverter AC Unit mounted high on front wall */}
-        <AirConditioner position={[-7.8, 4.5, 0.35]} />
+        <AirConditioner position={[-10.2, 4.65, 0.35]} />
 
-        {/* Gallery painting on right side flanking entrance */}
+        {/* Gallery paintings flanking entrance & whiteboard */}
         <GalleryPainting position={[-5.1, 2.0, 0.2]} variant="c" width={1.7} height={2.1} />
+        <GalleryPainting position={[5.1, 2.0, 0.2]} variant="a" width={1.7} height={2.1} />
 
-        {/* Main Glass Double Entrance Door on front-right (+Z, local x = -9.6 -> world x = +9.6? Wait: rotY = PI flips X -> local x = +8.5 is world x = -8.5!) */}
-        <MainEntranceDoor position={[8.2, FLOOR_Y, 0.18]} />
+        {/* Main Glass Double Entrance Door on front wall */}
+        <MainEntranceDoor position={[9.2, FLOOR_Y, 0.18]} />
       </group>
 
-      {/* Uniformed Security Watchman / Doorman standing warmly beside the main entrance door */}
-      <WatchmanFigure position={[-5.6, FLOOR_Y, 12.1]} rotationY={Math.PI - 0.35} />
+      {/* Uniformed Security Watchman / Doorman standing beside the main entrance door */}
+      <WatchmanFigure position={[-6.4, FLOOR_Y, 16.3]} rotationY={Math.PI - 0.32} />
 
       {/* Second Split Inverter AC Unit mounted high on left feature wall */}
-      <AirConditioner position={[-ROOM_HALF + 0.36, 4.55, 0]} rotationY={Math.PI / 2} />
+      <AirConditioner position={[-ROOM_HALF + 0.36, 4.7, 0]} rotationY={Math.PI / 2} />
 
-      {/* Additional framed gallery painting on left-side pier beside back window */}
-      <GalleryPainting position={[-11.2, 1.9, -ROOM_HALF + 0.22]} variant="c" width={1.9} height={2.35} />
+      {/* Additional framed gallery painting & live clock on lobby wall */}
+      <GalleryPainting position={[-14.2, 2.0, -ROOM_HALF + 0.22]} variant="c" width={1.9} height={2.35} />
+      <WallClock position={[0, 4.55, -ROOM_HALF + 0.24]} theme={theme} />
 
-      {/* Private Glass-Enclosed Boss / CEO Executive Cabin (front-right corner bay) */}
-      <BossCabin position={[10.4, FLOOR_Y, 10.6]} rotationY={-Math.PI / 2 - 0.15} theme={theme} />
+      {/* === DEDICATED CAMPUS OFFICE ROOMS === */}
 
-      {/* Support / Operations Staff Pod (2 ambient working office staff employees, far left-front bay) */}
-      <StaffPod position={[-8.6, FLOOR_Y, 7.6]} rotationY={0.35} theme={theme} />
+      {/* 1. Separate Private Boss / CEO Suite — VASU RACHHADIYA (North-West Corner) */}
+      <BossSuite position={[-13.4, FLOOR_Y, -13.8]} rotationY={0.18} theme={theme} />
 
-      {/* Ambient colleague grabbing coffee near the Espresso Bar */}
-      <CoffeeColleague position={[-10.4, FLOOR_Y, 5.2]} rotationY={1.1} />
+      {/* 2. Reception Desk & Interactive Receptionist (North Lobby) */}
+      <ReceptionArea position={[0, FLOOR_Y, -14.2]} rotationY={0} theme={theme} />
 
-      {/* === MOVIE-OFFICE LIFESTYLE ZONES (ZERO obstruction of main command table!) === */}
+      {/* 3. Manager & HR Private Glass Cabins (North-East Bay) */}
+      <ManagerAndHrCabins position={[11.6, FLOOR_Y, -14.4]} rotationY={-0.14} theme={theme} />
 
-      {/* Reception Area + Stylized 3D Receptionist Girl (back-left bay facing into the studio) */}
-      <ReceptionArea position={[-7.8, FLOOR_Y, -9.8]} rotationY={0.42} theme={theme} />
+      {/* 4. Plush Executive Sofa Lounge & Reading Bay (East Sunlit Window) */}
+      <ExecutiveLounge position={[12.8, FLOOR_Y, 0.4]} rotationY={-Math.PI / 2} theme={theme} />
 
-      {/* Glass executive suite partition framing the reception bay */}
-      <GlassPartition position={[-11.4, 0, -5.8]} rotationY={0} isDark={isDark} />
+      {/* 5. Dedicated Coffee Point & Snacks / Pantry Area (West Wall) */}
+      <SnacksAndCoffeePoint position={[-15.2, FLOOR_Y, 0.2]} rotationY={Math.PI / 2} theme={theme} />
+      <CoffeeBar position={[-15.4, FLOOR_Y, 5.8]} rotationY={Math.PI / 2} theme={theme} />
+      <CoffeeColleague position={[-13.3, FLOOR_Y, 4.8]} rotationY={1.15} />
 
-      {/* Plush Executive Sofa Lounge & Armchairs (back-right sunny window bay!) */}
-      <ExecutiveLounge position={[8.3, FLOOR_Y, -8.3]} rotationY={-0.68} theme={theme} />
+      {/* 6. Game & Chill Zone — Ping-Pong, Foosball & Beanbags (South-West Corner) */}
+      <GameZone position={[-12.6, FLOOR_Y, 13.0]} rotationY={0.48} theme={theme} />
 
-      {/* Espresso & Coffee Bar Counter (left-front wall alcove) */}
-      <CoffeeBar position={[-11.9, FLOOR_Y, 5.4]} rotationY={Math.PI / 2} theme={theme} />
+      {/* 7. Modern Executive Washroom / Restroom (South-East Corner) */}
+      <WashroomSuite position={[13.6, FLOOR_Y, 13.6]} rotationY={-Math.PI / 4} theme={theme} />
+
+      {/* 8. Support / Operations Staff Pod (ambient colleagues near main hall) */}
+      <StaffPod position={[-8.4, FLOOR_Y, 6.2]} rotationY={0.35} theme={theme} />
 
       {/* Baseboards */}
       {[
@@ -552,12 +565,13 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
         </mesh>
       ))}
 
-      {/* Potted indoor plants softening corners & framing lobby/lounge */}
-      <PottedPlant position={[-11.8, FLOOR_Y, -11.4]} scale={1.25} />
-      <PottedPlant position={[11.8, FLOOR_Y, -11.4]} scale={1.32} />
-      <PottedPlant position={[-4.5, FLOOR_Y, -11.6]} scale={1.08} />
-      <PottedPlant position={[11.6, FLOOR_Y, 10.6]} scale={1.2} />
-      <PottedPlant position={[-11.8, FLOOR_Y, 10.6]} scale={1.12} />
+      {/* Potted indoor plants softening corners & framing lobby/rooms */}
+      <PottedPlant position={[-16.2, FLOOR_Y, -16.2]} scale={1.25} />
+      <PottedPlant position={[16.2, FLOOR_Y, -16.2]} scale={1.32} />
+      <PottedPlant position={[-5.2, FLOOR_Y, -15.4]} scale={1.12} />
+      <PottedPlant position={[5.2, FLOOR_Y, -15.4]} scale={1.12} />
+      <PottedPlant position={[16.2, FLOOR_Y, 15.8]} scale={1.2} />
+      <PottedPlant position={[-16.2, FLOOR_Y, 15.8]} scale={1.15} />
 
       {/* Ceiling + timber acoustic baffles + recessed downlights */}
       <mesh position={[0, CEILING_Y, 0]} rotation={[Math.PI / 2, 0, 0]}>

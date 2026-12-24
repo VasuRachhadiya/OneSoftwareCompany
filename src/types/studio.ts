@@ -14,7 +14,14 @@ export type ThemeMode = 'dark' | 'light';
 
 export type ViewMode = 'table' | 'focusing' | 'monitor';
 
-export type CameraTarget = 'table' | 'reception' | 'bossCabin';
+export type CameraTarget =
+  | 'table'
+  | 'reception'
+  | 'bossCabin'
+  | 'cabins'
+  | 'snacks'
+  | 'gameZone'
+  | 'washroom';
 
 export type TemplateId = 'saas' | 'portfolio' | 'ecommerce' | 'dashboard';
 

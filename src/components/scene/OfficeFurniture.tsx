@@ -623,7 +623,7 @@ export function AirConditioner({
   );
 }
 
-/** Working 3D Analog Wall Clock with live hour, minute & second hands synced to local time */
+/** Working 3D Analog + Digital Wall Clock synced live to local system time */
 export function WallClock({
   position,
   rotationY = 0,
@@ -636,6 +636,7 @@ export function WallClock({
   const hourRef = useRef<THREE.Mesh>(null);
   const minRef = useRef<THREE.Mesh>(null);
   const secRef = useRef<THREE.Mesh>(null);
+  const lastSecRef = useRef<number>(-1);
 
   const faceTex = useMemo(() => {
     const tex = new THREE.CanvasTexture(createClockFaceCanvas(theme));
@@ -643,7 +644,19 @@ export function WallClock({
     return tex;
   }, [theme]);
 
-  useEffect(() => () => faceTex.dispose(), [faceTex]);
+  const { digiCanvas, digiTex } = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 64;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return { digiCanvas: c, digiTex: t };
+  }, []);
+
+  useEffect(() => () => {
+    faceTex.dispose();
+    digiTex.dispose();
+  }, [faceTex, digiTex]);
 
   useFrame(() => {
     const now = new Date();
@@ -653,39 +666,61 @@ export function WallClock({
     if (secRef.current) secRef.current.rotation.z = -(s / 60) * Math.PI * 2;
     if (minRef.current) minRef.current.rotation.z = -(m / 60) * Math.PI * 2;
     if (hourRef.current) hourRef.current.rotation.z = -(h / 12) * Math.PI * 2;
+
+    const wholeSec = now.getSeconds();
+    if (wholeSec !== lastSecRef.current) {
+      lastSecRef.current = wholeSec;
+      const ctx = digiCanvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#0b1222';
+        ctx.fillRect(0, 0, 256, 64);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, 252, 60);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = 'bold 34px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
+          128,
+          34
+        );
+        digiTex.needsUpdate = true;
+      }
+    }
   });
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      {/* Metallic outer bezel rim */}
       <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <cylinderGeometry args={[0.68, 0.7, 0.1, 32]} />
+        <cylinderGeometry args={[0.72, 0.74, 0.1, 32]} />
         <meshStandardMaterial color={theme === 'dark' ? '#b49463' : '#334155'} metalness={0.82} roughness={0.28} />
       </mesh>
-      {/* Dial face */}
       <mesh position={[0, 0, 0.055]}>
-        <circleGeometry args={[0.62, 32]} />
+        <circleGeometry args={[0.66, 32]} />
         <meshBasicMaterial map={faceTex} />
       </mesh>
-      {/* Hour hand */}
       <mesh ref={hourRef} position={[0, 0, 0.07]}>
-        <boxGeometry args={[0.04, 0.34, 0.015]} />
+        <boxGeometry args={[0.044, 0.36, 0.015]} />
         <meshStandardMaterial color={theme === 'dark' ? '#f8fafc' : '#0f172a'} />
       </mesh>
-      {/* Minute hand */}
       <mesh ref={minRef} position={[0, 0, 0.08]}>
-        <boxGeometry args={[0.028, 0.46, 0.015]} />
+        <boxGeometry args={[0.03, 0.5, 0.015]} />
         <meshStandardMaterial color={theme === 'dark' ? '#cbd5e1' : '#334155'} />
       </mesh>
-      {/* Second hand */}
       <mesh ref={secRef} position={[0, 0, 0.092]}>
-        <boxGeometry args={[0.014, 0.5, 0.012]} />
-        <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.4} />
+        <boxGeometry args={[0.016, 0.54, 0.012]} />
+        <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.5} />
       </mesh>
-      {/* Center cap pin */}
       <mesh position={[0, 0, 0.105]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.04, 0.04, 0.02, 16]} />
+        <cylinderGeometry args={[0.045, 0.045, 0.02, 16]} />
         <meshStandardMaterial color="#b49463" metalness={0.9} />
+      </mesh>
+      {/* Crisp live digital time strip right underneath analog dial */}
+      <mesh position={[0, -0.94, 0.04]}>
+        <planeGeometry args={[1.05, 0.26]} />
+        <meshBasicMaterial map={digiTex} toneMapped={false} />
       </mesh>
     </group>
   );

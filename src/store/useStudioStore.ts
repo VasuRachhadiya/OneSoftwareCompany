@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import {
   AgentId,
   AgentState,
+  CameraTarget,
   CollaborationEvent,
   DataPulse,
   DesignTokens,
@@ -58,7 +59,7 @@ export interface StudioStore {
   // UI / Camera state
   theme: ThemeMode;
   viewMode: ViewMode;
-  cameraTarget: 'table' | 'reception' | 'bossCabin';
+  cameraTarget: CameraTarget;
   selectedAgentId: AgentId | null;
   hoveredAgentId: AgentId | null;
   previewModalOpen: boolean;
@@ -95,7 +96,7 @@ export interface StudioStore {
   setTemplateId: (templateId: TemplateId) => void;
   setHoveredAgent: (agentId: AgentId | null) => void;
   focusAgent: (agentId: AgentId) => void;
-  setCameraTarget: (target: 'table' | 'reception' | 'bossCabin') => void;
+  setCameraTarget: (target: CameraTarget) => void;
   setViewMode: (mode: ViewMode) => void;
   backToTable: () => void;
   setPreviewModalOpen: (open: boolean) => void;
@@ -250,13 +251,26 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
       get().setTheme('dark');
       reply = 'Dimming the studio lights for Evening Executive Mode, Boss!';
       status = 'Switched office lights to Evening';
-    } else if (/(boss cabin|ceo|my office|my cabin|cabin)/.test(lower)) {
+    } else if (/(boss cabin|ceo|vasu|my office|my cabin|cabin)/.test(lower)) {
       get().setCameraTarget('bossCabin');
-      reply = 'Right this way, Boss — showing you your private CEO Cabin!';
-      status = 'Escorting Boss to CEO Cabin';
-    } else if (/(coffee|tea|espresso|drink|water)/.test(lower)) {
-      reply = 'Fresh espresso and water are ready at the Coffee Bar — I let the staff know!';
-      status = 'Preparing coffee service';
+      reply = 'Right this way, Vasu — showing you your private CEO Suite!';
+      status = 'Escorting Boss to CEO Suite';
+    } else if (/(manager|hr|talent)/.test(lower)) {
+      get().setCameraTarget('cabins');
+      reply = 'Directing your view to the Manager & HR private cabins!';
+      status = 'Showing Manager & HR cabins';
+    } else if (/(game|ping pong|foosball|play|break|relax)/.test(lower)) {
+      get().setCameraTarget('gameZone');
+      reply = 'Heading over to the Game & Chill Zone — ping-pong table is ready!';
+      status = 'Showing Game Zone';
+    } else if (/(washroom|restroom|toilet|wc|bathroom)/.test(lower)) {
+      get().setCameraTarget('washroom');
+      reply = 'The Washroom is right in the south-east bay, freshly serviced!';
+      status = 'Showing Washroom location';
+    } else if (/(coffee|tea|espresso|drink|water|snack|pantry|food)/.test(lower)) {
+      get().setCameraTarget('snacks');
+      reply = 'Fresh espresso, cold drinks, and snacks are stocked at the Coffee Point & Snacks Area!';
+      status = 'Coffee & snacks area ready';
     } else if (/(greet|welcome|visitor|guest|client)/.test(lower)) {
       reply = 'Visitors greeted warmly at the front desk with lobby passes and escorted to the sofa lounge!';
       status = 'Greeting visitors at lobby';

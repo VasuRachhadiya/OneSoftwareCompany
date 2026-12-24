@@ -97,11 +97,45 @@ export function WorkstationRail() {
             'studio-pill flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition',
             cameraTarget === 'bossCabin' ? 'border-yellow-400 text-yellow-300' : 'hover:border-yellow-400/60'
           )}
-          title="Tour Boss / CEO Cabin"
+          title="Visit Boss Vasu Rachhadiya's Private Office"
         >
           <span className="h-2 w-2 rounded-full bg-yellow-400" />
-          {cameraTarget === 'bossCabin' ? 'Back to Table' : 'Boss Cabin'}
+          Boss: Vasu
         </button>
+
+        {[
+          { id: 'cabins', label: 'Mgr & HR', color: '#10b981' },
+          { id: 'snacks', label: 'Snacks', color: '#f97316' },
+          { id: 'gameZone', label: 'Games', color: '#c084fc' },
+          { id: 'washroom', label: 'Washroom', color: '#38bdf8' },
+        ].map((room) => (
+          <button
+            key={room.id}
+            onClick={() =>
+              setCameraTarget(
+                cameraTarget === room.id
+                  ? 'table'
+                  : (room.id as 'cabins' | 'snacks' | 'gameZone' | 'washroom')
+              )
+            }
+            className={cn(
+              'studio-pill flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition',
+              cameraTarget === room.id && 'border-cyan-400 text-cyan-200'
+            )}
+          >
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: room.color }} />
+            {room.label}
+          </button>
+        ))}
+
+        {cameraTarget !== 'table' && (
+          <button
+            onClick={() => setCameraTarget('table')}
+            className="rounded-full bg-cyan-400 px-2.5 py-1 text-[11px] font-semibold text-slate-950 transition hover:bg-cyan-300 shrink-0"
+          >
+            Table
+          </button>
+        )}
       </nav>
 
       {/* Ultra-compact LED legend + interaction hint directly below rail */}

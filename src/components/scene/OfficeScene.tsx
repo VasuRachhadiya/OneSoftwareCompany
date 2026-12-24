@@ -77,20 +77,19 @@ function CameraAndTableRig({
       return;
     }
 
-    if (cameraTarget === 'bossCabin') {
-      // Glide cleanly to inspect the private glass Boss / CEO Cabin
-      desiredPosRef.current.set(3.2, 1.35, 7.6);
-      desiredLookRef.current.set(10.2, 0.6, 10.6);
-      camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 4.2));
-      lookAtCurrentRef.current.lerp(desiredLookRef.current, Math.min(1, dt * 4.8));
-      camera.lookAt(lookAtCurrentRef.current);
-      return;
-    }
+    const presetViews: Record<string, { pos: [number, number, number]; look: [number, number, number] }> = {
+      bossCabin: { pos: [-9.2, 1.4, -7.2], look: [-13.4, 0.25, -13.8] },
+      reception: { pos: [0, 1.05, -8.6], look: [0, 0.35, -14.2] },
+      cabins: { pos: [8.4, 1.45, -7.6], look: [11.6, 0.3, -14.4] },
+      snacks: { pos: [-9.0, 1.25, 1.6], look: [-15.2, 0.2, 0.6] },
+      gameZone: { pos: [-7.2, 1.55, 7.2], look: [-12.6, 0.0, 13.0] },
+      washroom: { pos: [8.4, 1.35, 8.2], look: [13.6, 0.3, 13.6] },
+    };
 
-    if (cameraTarget === 'reception') {
-      // Glide cleanly to greet the Receptionist at the front desk
-      desiredPosRef.current.set(-4.2, 1.05, -4.4);
-      desiredLookRef.current.set(-7.8, 0.35, -9.8);
+    const preset = presetViews[cameraTarget];
+    if (preset) {
+      desiredPosRef.current.set(...preset.pos);
+      desiredLookRef.current.set(...preset.look);
       camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 4.2));
       lookAtCurrentRef.current.lerp(desiredLookRef.current, Math.min(1, dt * 4.8));
       camera.lookAt(lookAtCurrentRef.current);
@@ -225,7 +224,7 @@ export default function OfficeScene() {
     if (viewMode !== 'table') return;
     if (cameraTarget !== 'table') setCameraTarget('table');
     if (e.ctrlKey || e.metaKey) {
-      zoomDistRef.current = THREE.MathUtils.clamp(zoomDistRef.current + e.deltaY * 0.01, 5.8, 11.2);
+      zoomDistRef.current = THREE.MathUtils.clamp(zoomDistRef.current + e.deltaY * 0.01, 5.8, 13.8);
     } else {
       // Smoothly orbit 360° around the entire 3D office on scroll wheel
       const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.0012;
