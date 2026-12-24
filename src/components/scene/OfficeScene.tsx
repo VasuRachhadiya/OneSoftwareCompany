@@ -21,6 +21,19 @@ interface SceneControllerProps {
   zoomTargetRef: React.MutableRefObject<number>;
 }
 
+const AREA_PIVOTS: Record<
+  string,
+  { pivot: [number, number, number]; yaw: number; elev: number; dist: number }
+> = {
+  table: { pivot: [0, 0.36, 0], yaw: 0, elev: 0.32, dist: 9.1 },
+  bossCabin: { pivot: [-13.4, 0.2, -13.8], yaw: 0.65, elev: 0.24, dist: 7.4 },
+  reception: { pivot: [0, 0.2, -14.2], yaw: 0, elev: 0.2, dist: 6.2 },
+  cabins: { pivot: [11.6, 0.2, -14.4], yaw: -0.45, elev: 0.22, dist: 8.6 },
+  snacks: { pivot: [-15.2, 0.15, 0.4], yaw: Math.PI / 2, elev: 0.2, dist: 6.6 },
+  gameZone: { pivot: [-12.6, 0.0, 13.0], yaw: 2.35, elev: 0.28, dist: 7.8 },
+  washroom: { pivot: [14.7, 0.25, 14.5], yaw: Math.PI, elev: 0.2, dist: 7.2 },
+};
+
 function CameraAndTableRig({
   orbitYawRef,
   orbitVelRef,
@@ -34,10 +47,22 @@ function CameraAndTableRig({
   const selectedAgentId = useStudioStore((s) => s.selectedAgentId);
   const setViewMode = useStudioStore((s) => s.setViewMode);
 
-  const lookAtCurrentRef = useRef(new THREE.Vector3(0, 0.4, 0));
+  const lookAtCurrentRef = useRef(new THREE.Vector3(0, 0.36, 0));
+  const pivotTargetRef = useRef(new THREE.Vector3(0, 0.36, 0));
   const desiredPosRef = useRef(new THREE.Vector3(0, 3.2, 8.6));
-  const desiredLookRef = useRef(new THREE.Vector3(0, 0.4, 0));
+  const desiredLookRef = useRef(new THREE.Vector3(0, 0.36, 0));
   const focusProgressRef = useRef(0);
+
+  // When switching room target (table / bossCabin / cabins / reception / snacks / gameZone / washroom),
+  // move the orbit pivot to that room so the Boss can orbit 360° & zoom smoothly around ANY area!
+  useEffect(() => {
+    const cfg = AREA_PIVOTS[cameraTarget] ?? AREA_PIVOTS.table;
+    pivotTargetRef.current.set(...cfg.pivot);
+    orbitYawRef.current = cfg.yaw;
+    orbitVelRef.current = 0;
+    elevRef.current = cfg.elev;
+    zoomTargetRef.current = cfg.dist;
+  }, [cameraTarget, orbitYawRef, orbitVelRef, elevRef, zoomTargetRef]);
 
   // Align camera orbit yaw to the selected workstation so Back to Table pulls out cleanly
   useEffect(() => {
@@ -79,26 +104,7 @@ function CameraAndTableRig({
       return;
     }
 
-    const presetViews: Record<string, { pos: [number, number, number]; look: [number, number, number] }> = {
-      bossCabin: { pos: [-9.2, 1.4, -7.2], look: [-13.4, 0.25, -13.8] },
-      reception: { pos: [0, 1.05, -8.6], look: [0, 0.35, -14.2] },
-      cabins: { pos: [8.4, 1.45, -7.6], look: [11.6, 0.3, -14.4] },
-      snacks: { pos: [-9.0, 1.25, 1.6], look: [-15.2, 0.2, 0.6] },
-      gameZone: { pos: [-7.2, 1.55, 7.2], look: [-12.6, 0.0, 13.0] },
-      washroom: { pos: [14.8, 1.35, 7.6], look: [14.8, 0.35, 14.8] },
-    };
-
-    const preset = presetViews[cameraTarget];
-    if (preset) {
-      desiredPosRef.current.set(...preset.pos);
-      desiredLookRef.current.set(...preset.look);
-      camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 4.2));
-      lookAtCurrentRef.current.lerp(desiredLookRef.current, Math.min(1, dt * 4.8));
-      camera.lookAt(lookAtCurrentRef.current);
-      return;
-    }
-
-    // Smooth inertia for 360° drag orbit + smooth scroll wheel zoom
+    // Smooth inertia for 360° drag orbit + smooth scroll wheel zoom around the ACTIVE room pivot!
     orbitYawRef.current += orbitVelRef.current * dt;
     orbitVelRef.current *= Math.exp(-5.0 * dt);
     if (Math.abs(orbitVelRef.current) < 0.0004) {
@@ -111,17 +117,24 @@ function CameraAndTableRig({
       Math.min(1, dt * 8.5)
     );
 
+    const p = pivotTargetRef.current;
     const dist = zoomDistRef.current;
     const elev = elevRef.current;
     const horiz = Math.cos(elev) * dist;
+
+    // Clamp camera softly inside outer office walls (17.2m) so 360° orbit around corner cabins never clips outside!
+    const rawX = p.x + Math.sin(orbitYawRef.current) * horiz;
+    const rawY = p.y + Math.sin(elev) * dist;
+    const rawZ = p.z + Math.cos(orbitYawRef.current) * horiz;
+
     desiredPosRef.current.set(
-      Math.sin(orbitYawRef.current) * horiz,
-      Math.sin(elev) * dist,
-      Math.cos(orbitYawRef.current) * horiz
+      THREE.MathUtils.clamp(rawX, -17.0, 17.0),
+      THREE.MathUtils.clamp(rawY, -0.5, 4.9),
+      THREE.MathUtils.clamp(rawZ, -17.0, 17.0)
     );
-    desiredLookRef.current.set(0, 0.36, 0);
-    camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 6.5));
-    lookAtCurrentRef.current.lerp(desiredLookRef.current, Math.min(1, dt * 6.8));
+    desiredLookRef.current.copy(p);
+    camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 5.8));
+    lookAtCurrentRef.current.lerp(desiredLookRef.current, Math.min(1, dt * 6.2));
     camera.lookAt(lookAtCurrentRef.current);
   });
 
@@ -167,8 +180,6 @@ export default function OfficeScene() {
   const isRunning = useStudioStore((s) => s.isRunning);
   const viewMode = useStudioStore((s) => s.viewMode);
   const focusAgent = useStudioStore((s) => s.focusAgent);
-  const cameraTarget = useStudioStore((s) => s.cameraTarget);
-  const setCameraTarget = useStudioStore((s) => s.setCameraTarget);
 
   const orbitYawRef = useRef(0);
   const orbitVelRef = useRef(0);
@@ -198,6 +209,7 @@ export default function OfficeScene() {
       moved: 0,
     };
     isDraggingRef.current = false;
+    (window as Window & { __oscDragging?: boolean }).__oscDragging = false;
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -210,14 +222,14 @@ export default function OfficeScene() {
 
     if (pointerDownRef.current.moved > 6) {
       isDraggingRef.current = true;
+      (window as Window & { __oscDragging?: boolean }).__oscDragging = true;
       setCursorGrabbing(true);
-      if (cameraTarget !== 'table') setCameraTarget('table');
     }
 
-    // Orbit 360 degrees smoothly around the entire 3D office (walls, table, reception, cabin, lounge!)
+    // Orbit 360 degrees smoothly around whichever office area you're currently viewing!
     orbitYawRef.current -= dx * 0.0068;
     orbitVelRef.current = -dx * 0.22;
-    elevRef.current = THREE.MathUtils.clamp(elevRef.current + dy * 0.0032, 0.16, 0.46);
+    elevRef.current = THREE.MathUtils.clamp(elevRef.current + dy * 0.0032, 0.14, 0.48);
   };
 
   const handlePointerUp = () => {
@@ -226,16 +238,16 @@ export default function OfficeScene() {
     // Keep drag flag briefly so click event on mesh ignores drag release
     window.setTimeout(() => {
       isDraggingRef.current = false;
+      (window as Window & { __oscDragging?: boolean }).__oscDragging = false;
     }, 40);
   };
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (viewMode !== 'table') return;
-    if (cameraTarget !== 'table') setCameraTarget('table');
-    // Scroll wheel smoothly zooms in & out; drag mouse to orbit 360° around the entire office
+    // Scroll wheel smoothly zooms in & out on whichever office area you're currently visiting
     zoomTargetRef.current = THREE.MathUtils.clamp(
       zoomTargetRef.current + e.deltaY * 0.0085,
-      4.8,
+      4.0,
       15.2
     );
   };
