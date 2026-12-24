@@ -18,11 +18,11 @@ export function CircularTable({ theme, isRunning }: CircularTableProps) {
   const coreRef = useRef<THREE.Mesh>(null);
 
   const isDark = theme === 'dark';
-  const topColor = isDark ? '#111827' : '#d8c5ad';
-  const rimColor = isDark ? '#1f2937' : '#b89f82';
-  const metalColor = isDark ? '#334155' : '#cbd5e1';
-  const pedestalColor = isDark ? '#0b1120' : '#f1f5f9';
-  const glowColor = isDark ? '#22d3ee' : '#0284c7';
+  const topColor = isDark ? '#1b2434' : '#d8c1a2';
+  const rimColor = isDark ? '#3b475c' : '#b89b78';
+  const metalColor = isDark ? '#475569' : '#cbd5e1';
+  const pedestalColor = isDark ? '#1e2736' : '#e7ecf2';
+  const glowColor = isDark ? '#38bdf8' : '#0284c7';
   const spokeAngles = useMemo(() => AGENTS.map((a) => a.angle), []);
 
   useFrame((state, delta) => {

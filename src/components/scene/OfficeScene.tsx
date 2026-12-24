@@ -159,8 +159,8 @@ export default function OfficeScene() {
   const tableGroupRef = useRef<THREE.Group | null>(null);
   const tableRotVelRef = useRef(0);
   const targetTableRotRef = useRef<number | null>(null);
-  const elevRef = useRef(0.47); // ~27 deg elevation for clear view of all 8 screens & nameplates
-  const zoomDistRef = useRef(7.65);
+  const elevRef = useRef(0.36); // Natural standing eye-level perspective revealing office walls, skyline windows & all 8 monitors
+  const zoomDistRef = useRef(8.2);
 
   const isDraggingRef = useRef(false);
   const pointerDownRef = useRef<{ x: number; y: number; active: boolean; moved: number }>({
@@ -205,7 +205,7 @@ export default function OfficeScene() {
       tableGroupRef.current.rotation.y += dx * 0.0068;
       tableRotVelRef.current = dx * 0.24;
     }
-    elevRef.current = THREE.MathUtils.clamp(elevRef.current + dy * 0.0032, 0.22, 0.88);
+    elevRef.current = THREE.MathUtils.clamp(elevRef.current + dy * 0.0032, 0.16, 0.46);
   };
 
   const handlePointerUp = () => {
@@ -221,7 +221,7 @@ export default function OfficeScene() {
     if (viewMode !== 'table') return;
     targetTableRotRef.current = null;
     if (e.ctrlKey || e.metaKey) {
-      zoomDistRef.current = THREE.MathUtils.clamp(zoomDistRef.current + e.deltaY * 0.01, 5.8, 12.2);
+      zoomDistRef.current = THREE.MathUtils.clamp(zoomDistRef.current + e.deltaY * 0.01, 5.8, 9.4);
     } else {
       // Smoothly spin table around its vertical axis on scroll wheel
       const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.0012;
