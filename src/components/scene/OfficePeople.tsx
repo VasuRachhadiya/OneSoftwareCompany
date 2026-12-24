@@ -50,13 +50,13 @@ function HairMesh({ style, color }: { style: EmployeeAppearance['hairStyle']; co
     case 'bob':
       return (
         <group>
-          <mesh position={[0, 0.85, 0.015]}>
-            <sphereGeometry args={[0.186, 16, 14]} />
+          <mesh position={[0, 0.865, 0.03]}>
+            <sphereGeometry args={[0.178, 16, 14]} />
             <meshStandardMaterial color={color} roughness={0.82} />
           </mesh>
           {[-0.145, 0.145].map((hx) => (
-            <mesh key={hx} position={[hx, 0.74, 0.03]}>
-              <boxGeometry args={[0.08, 0.2, 0.18]} />
+            <mesh key={hx} position={[hx, 0.74, 0.06]}>
+              <boxGeometry args={[0.07, 0.19, 0.14]} />
               <meshStandardMaterial color={color} roughness={0.84} />
             </mesh>
           ))}
@@ -65,8 +65,8 @@ function HairMesh({ style, color }: { style: EmployeeAppearance['hairStyle']; co
     case 'ponytail':
       return (
         <group>
-          <mesh position={[0, 0.85, 0.01]}>
-            <sphereGeometry args={[0.182, 16, 14]} />
+          <mesh position={[0, 0.865, 0.025]}>
+            <sphereGeometry args={[0.176, 16, 14]} />
             <meshStandardMaterial color={color} roughness={0.82} />
           </mesh>
           <mesh position={[0, 0.78, 0.19]} rotation={[0.55, 0, 0]}>
@@ -78,8 +78,8 @@ function HairMesh({ style, color }: { style: EmployeeAppearance['hairStyle']; co
     case 'bun':
       return (
         <group>
-          <mesh position={[0, 0.85, 0.01]}>
-            <sphereGeometry args={[0.182, 16, 14]} />
+          <mesh position={[0, 0.865, 0.025]}>
+            <sphereGeometry args={[0.176, 16, 14]} />
             <meshStandardMaterial color={color} roughness={0.82} />
           </mesh>
           <mesh position={[0, 0.96, 0.13]}>
@@ -92,12 +92,12 @@ function HairMesh({ style, color }: { style: EmployeeAppearance['hairStyle']; co
       return (
         <group>
           {[
-            [0, 0.89, 0.02, 0.14],
-            [-0.11, 0.87, 0.04, 0.095],
-            [0.11, 0.87, 0.04, 0.095],
-            [0, 0.86, 0.12, 0.1],
-            [-0.08, 0.93, -0.04, 0.085],
-            [0.08, 0.93, -0.04, 0.085],
+            [0, 0.9, 0.03, 0.13],
+            [-0.11, 0.88, 0.05, 0.09],
+            [0.11, 0.88, 0.05, 0.09],
+            [0, 0.87, 0.13, 0.095],
+            [-0.08, 0.94, -0.01, 0.08],
+            [0.08, 0.94, -0.01, 0.08],
           ].map(([cx, cy, cz, r], i) => (
             <mesh key={i} position={[cx, cy, cz]}>
               <sphereGeometry args={[r, 10, 8]} />
@@ -109,12 +109,12 @@ function HairMesh({ style, color }: { style: EmployeeAppearance['hairStyle']; co
     case 'sidepart':
       return (
         <group>
-          <mesh position={[0, 0.855, 0.015]} scale={[1.02, 0.92, 1.04]}>
-            <sphereGeometry args={[0.182, 16, 14]} />
+          <mesh position={[0, 0.87, 0.025]} scale={[1.0, 0.88, 1.02]}>
+            <sphereGeometry args={[0.176, 16, 14]} />
             <meshStandardMaterial color={color} roughness={0.78} />
           </mesh>
-          <mesh position={[0.05, 0.935, -0.08]} rotation={[0.15, 0.25, -0.1]}>
-            <boxGeometry args={[0.24, 0.06, 0.14]} />
+          <mesh position={[0.04, 0.955, -0.01]} rotation={[0.08, 0.2, -0.08]}>
+            <boxGeometry args={[0.2, 0.05, 0.12]} />
             <meshStandardMaterial color={color} roughness={0.76} />
           </mesh>
         </group>
@@ -122,28 +122,28 @@ function HairMesh({ style, color }: { style: EmployeeAppearance['hairStyle']; co
     case 'waves':
       return (
         <group>
-          <mesh position={[0, 0.85, 0.015]}>
-            <sphereGeometry args={[0.185, 16, 14]} />
+          <mesh position={[0, 0.865, 0.028]}>
+            <sphereGeometry args={[0.178, 16, 14]} />
             <meshStandardMaterial color={color} roughness={0.82} />
           </mesh>
-          <mesh position={[0, 0.72, 0.13]} rotation={[-0.22, 0, 0]}>
-            <boxGeometry args={[0.28, 0.22, 0.12]} />
+          <mesh position={[0, 0.72, 0.135]} rotation={[-0.22, 0, 0]}>
+            <boxGeometry args={[0.26, 0.22, 0.11]} />
             <meshStandardMaterial color={color} roughness={0.85} />
           </mesh>
         </group>
       );
     case 'fade':
       return (
-        <mesh position={[0, 0.89, 0.0]} scale={[0.96, 0.68, 0.98]}>
-          <sphereGeometry args={[0.18, 14, 12]} />
+        <mesh position={[0, 0.895, 0.015]} scale={[0.96, 0.68, 0.98]}>
+          <sphereGeometry args={[0.176, 14, 12]} />
           <meshStandardMaterial color={color} roughness={0.85} />
         </mesh>
       );
     case 'crop':
     default:
       return (
-        <mesh position={[0, 0.87, 0.01]} scale={[1.0, 0.82, 1.0]}>
-          <sphereGeometry args={[0.182, 14, 12]} />
+        <mesh position={[0, 0.88, 0.025]} scale={[0.99, 0.82, 0.99]}>
+          <sphereGeometry args={[0.176, 14, 12]} />
           <meshStandardMaterial color={color} roughness={0.84} />
         </mesh>
       );
@@ -249,21 +249,37 @@ export function SeatedEmployee({ seatIndex, accentColor, status, pivotAngle = 0.
           <meshStandardMaterial color={look.skin} roughness={0.7} />
         </mesh>
 
-        {/* Head facing monitor (-Z local) */}
-        <mesh position={[0, 0.8, -0.03]} castShadow>
-          <sphereGeometry args={[0.175, 18, 16]} />
+        {/* Head facing monitor (-Z local) — clean face, zero black bar marks */}
+        <mesh position={[0, 0.8, -0.03]}>
+          <sphereGeometry args={[0.175, 20, 18]} />
           <meshStandardMaterial color={look.skin} roughness={0.68} />
         </mesh>
 
-        {/* Distinct real-world hairstyle */}
+        {/* Distinct real-world hairstyle cleanly positioned off the forehead */}
         <HairMesh style={look.hairStyle} color={look.hair} />
 
-        {/* Subtle glasses */}
-        {look.glasses && (
-          <mesh position={[0, 0.8, -0.2]}>
-            <boxGeometry args={[0.22, 0.048, 0.02]} />
-            <meshStandardMaterial color="#1f2937" metalness={0.55} roughness={0.28} />
+        {/* Subtle natural eyes */}
+        {[-0.056, 0.056].map((ex) => (
+          <mesh key={ex} position={[ex, 0.81, -0.194]}>
+            <sphereGeometry args={[0.014, 8, 8]} />
+            <meshStandardMaterial color="#2b211a" roughness={0.5} />
           </mesh>
+        ))}
+
+        {/* Delicate slim wireframe glasses instead of solid black rectangle */}
+        {look.glasses && (
+          <group position={[0, 0.81, -0.204]}>
+            {[-0.056, 0.056].map((gx) => (
+              <mesh key={gx} position={[gx, 0, 0]}>
+                <torusGeometry args={[0.036, 0.006, 8, 20]} />
+                <meshStandardMaterial color="#64748b" metalness={0.82} roughness={0.25} />
+              </mesh>
+            ))}
+            <mesh position={[0, 0.005, 0]}>
+              <boxGeometry args={[0.04, 0.008, 0.008]} />
+              <meshStandardMaterial color="#64748b" metalness={0.82} roughness={0.25} />
+            </mesh>
+          </group>
         )}
       </group>
     </group>
