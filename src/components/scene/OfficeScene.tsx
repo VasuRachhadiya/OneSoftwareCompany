@@ -83,7 +83,7 @@ function CameraAndTableRig({
       cabins: { pos: [8.4, 1.45, -7.6], look: [11.6, 0.3, -14.4] },
       snacks: { pos: [-9.0, 1.25, 1.6], look: [-15.2, 0.2, 0.6] },
       gameZone: { pos: [-7.2, 1.55, 7.2], look: [-12.6, 0.0, 13.0] },
-      washroom: { pos: [8.4, 1.35, 8.2], look: [13.6, 0.3, 13.6] },
+      washroom: { pos: [7.6, 1.45, 7.6], look: [13.6, 0.35, 13.6] },
     };
 
     const preset = presetViews[cameraTarget];

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { GalleryPainting, WallClock } from '@/components/scene/OfficeFurniture';
+import { GalleryPainting } from '@/components/scene/OfficeFurniture';
 import { BossFigure, SeatedCabinLead } from '@/components/scene/OfficePeople';
 import { createPlaqueCanvas } from '@/components/scene/officeTextures';
 import { ThemeMode } from '@/types/studio';
@@ -70,6 +70,31 @@ function createMenuCanvas(title: string, items: string[], accent: string): HTMLC
   ctx.fillStyle = '#f1f5f9';
   ctx.font = 'bold 20px ui-monospace, monospace';
   items.forEach((it, idx) => ctx.fillText(it, 34, 102 + idx * 36));
+  return c;
+}
+
+function createWallTileCanvas(theme: ThemeMode): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  if (!ctx) return c;
+  const isDark = theme === 'dark';
+  ctx.fillStyle = isDark ? '#334155' : '#cbd5e1';
+  ctx.fillRect(0, 0, 512, 512);
+  const rows = 8;
+  const cols = 4;
+  const rh = 512 / rows;
+  const cw = 512 / cols;
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * (cw / 2);
+    for (let col = -1; col <= cols; col++) {
+      ctx.fillStyle = isDark
+        ? (r + col) % 2 === 0 ? '#273449' : '#2c3b52'
+        : (r + col) % 2 === 0 ? '#f8fafc' : '#f1f5f9';
+      ctx.fillRect(col * cw + off + 3, r * rh + 3, cw - 6, rh - 6);
+    }
+  }
   return c;
 }
 
@@ -269,9 +294,8 @@ export function BossSuite({
         </group>
       ))}
 
-      {/* Private painting & mini live wall clock inside CEO suite */}
-      <GalleryPainting position={[-1.4, 2.75, -3.02]} variant="d" width={2.1} height={1.9} />
-      <WallClock position={[1.9, 3.05, -3.0]} theme={theme} />
+      {/* Private painting centered cleanly on Boss Cabin back wall (no clock inside Boss office) */}
+      <GalleryPainting position={[-0.45, 2.75, -3.02]} variant="d" width={2.4} height={1.95} />
 
       {/* Warm overhead executive light */}
       <pointLight position={[0, 4.1, 0]} intensity={10} distance={11} color="#fde68a" />
@@ -613,7 +637,7 @@ export function GameZone({
   );
 }
 
-/** Clean Modern Executive Washroom / Restroom Suite */
+/** Proper Fully Enclosed Modern Executive Washroom Room */
 export function WashroomSuite({
   position,
   rotationY = 0,
@@ -624,77 +648,189 @@ export function WashroomSuite({
   theme: ThemeMode;
 }) {
   const isDark = theme === 'dark';
-  const tileTex = useMemo(() => {
-    const t = new THREE.CanvasTexture(createTileCanvas(theme));
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(3, 3);
-    return t;
+
+  const { floorTileTex, wallTileTex, signTex } = useMemo(() => {
+    const ft = new THREE.CanvasTexture(createTileCanvas(theme));
+    ft.colorSpace = THREE.SRGBColorSpace;
+    ft.wrapS = ft.wrapT = THREE.RepeatWrapping;
+    ft.repeat.set(4, 4);
+
+    const wt = new THREE.CanvasTexture(createWallTileCanvas(theme));
+    wt.colorSpace = THREE.SRGBColorSpace;
+    wt.wrapS = wt.wrapT = THREE.RepeatWrapping;
+    wt.repeat.set(3, 2);
+
+    const st = new THREE.CanvasTexture(
+      createPlaqueCanvas('WASHROOM · WC', 'MEN / WOMEN · RESTROOM', '#38bdf8')
+    );
+    st.colorSpace = THREE.SRGBColorSpace;
+    return { floorTileTex: ft, wallTileTex: wt, signTex: st };
   }, [theme]);
-  const signTex = useMemo(() => {
-    const t = new THREE.CanvasTexture(createPlaqueCanvas('WASHROOM · WC', 'RESTROOM', '#38bdf8'));
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, []);
 
   useEffect(() => () => {
-    tileTex.dispose();
+    floorTileTex.dispose();
+    wallTileTex.dispose();
     signTex.dispose();
-  }, [tileTex, signTex]);
+  }, [floorTileTex, wallTileTex, signTex]);
+
+  const trim = isDark ? '#1e293b' : '#475569';
+  const walnut = isDark ? '#4a3525' : '#8c6244';
+  const outerWall = isDark ? '#252f42' : '#e2e8f0';
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      {/* Ceramic tiled floor */}
-      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[5.4, 4.6]} />
-        <meshStandardMaterial map={tileTex} roughness={0.28} metalness={0.08} />
+      {/* Porcelain ceramic tiled floor */}
+      <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[6.4, 5.4]} />
+        <meshStandardMaterial map={floorTileTex} roughness={0.25} metalness={0.08} />
       </mesh>
-      {/* Back tiled privacy wall */}
-      <mesh position={[0, 2.2, -2.25]} receiveShadow>
-        <boxGeometry args={[5.4, 4.4, 0.16]} />
-        <meshStandardMaterial color={isDark ? '#1e293b' : '#e2e8f0'} roughness={0.5} />
+
+      {/* Solid Back Wall (-Z) tiled inside */}
+      <mesh position={[0, 2.3, -2.65]} receiveShadow>
+        <boxGeometry args={[6.4, 4.6, 0.18]} />
+        <meshStandardMaterial map={wallTileTex} roughness={0.38} />
       </mesh>
-      {/* Frosted glass & wood privacy screen wall (+Z entrance edge) */}
-      <mesh position={[-1.0, 2.15, 2.25]}>
-        <boxGeometry args={[3.2, 4.3, 0.12]} />
-        <meshStandardMaterial color={isDark ? '#273449' : '#cbd5e1'} roughness={0.6} />
+
+      {/* Solid Left Wall (-X) */}
+      <mesh position={[-3.12, 2.3, 0]} receiveShadow>
+        <boxGeometry args={[0.18, 4.6, 5.4]} />
+        <meshStandardMaterial map={wallTileTex} roughness={0.38} />
       </mesh>
-      <mesh position={[1.65, 1.9, 2.25]}>
-        <boxGeometry args={[1.65, 3.8, 0.1]} />
-        <meshStandardMaterial color="#7a5236" roughness={0.48} />
+
+      {/* Solid Right Wall (+X) */}
+      <mesh position={[3.12, 2.3, 0]} receiveShadow>
+        <boxGeometry args={[0.18, 4.6, 5.4]} />
+        <meshStandardMaterial map={wallTileTex} roughness={0.38} />
       </mesh>
-      {/* Door handle */}
-      <mesh position={[1.05, 1.4, 2.34]}>
-        <cylinderGeometry args={[0.022, 0.022, 0.45, 8]} />
-        <meshStandardMaterial color="#e2e8f0" metalness={0.9} />
+
+      {/* Front Wall (+Z) enclosing room properly with architectural doorway opening on left-center */}
+      <mesh position={[-2.15, 2.3, 2.65]} castShadow receiveShadow>
+        <boxGeometry args={[2.1, 4.6, 0.2]} />
+        <meshStandardMaterial color={outerWall} roughness={0.62} />
       </mesh>
-      {/* Backlit Washroom plaque */}
-      <mesh position={[0.2, 4.72, 2.32]}>
-        <boxGeometry args={[2.2, 0.48, 0.06]} />
+      <mesh position={[1.55, 2.3, 2.65]} castShadow receiveShadow>
+        <boxGeometry args={[3.3, 4.6, 0.2]} />
+        <meshStandardMaterial color={outerWall} roughness={0.62} />
+      </mesh>
+      {/* Door header lintel */}
+      <mesh position={[-0.6, 4.15, 2.65]} castShadow>
+        <boxGeometry args={[1.6, 0.9, 0.22]} />
+        <meshStandardMaterial color={outerWall} roughness={0.62} />
+      </mesh>
+      {/* Walnut door frame jambs */}
+      {[-1.15, -0.05].map((dx) => (
+        <mesh key={dx} position={[dx, 1.85, 2.65]}>
+          <boxGeometry args={[0.12, 3.7, 0.26]} />
+          <meshStandardMaterial color={trim} metalness={0.5} roughness={0.35} />
+        </mesh>
+      ))}
+      {/* Open-ajar sleek walnut restroom door angled inward so interior is clearly visible */}
+      <group position={[-0.1, 1.82, 2.62]} rotation={[0, -0.95, 0]}>
+        <mesh position={[-0.5, 0, 0]} castShadow>
+          <boxGeometry args={[1.0, 3.6, 0.08]} />
+          <meshStandardMaterial color={walnut} roughness={0.46} />
+        </mesh>
+        <mesh position={[-0.86, -0.05, 0.08]}>
+          <boxGeometry args={[0.16, 0.04, 0.08]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
+        </mesh>
+      </group>
+
+      {/* Enclosed washroom ceiling + 2 warm recessed LED downlights */}
+      <mesh position={[0, 4.62, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[6.4, 5.4]} />
+        <meshStandardMaterial color={isDark ? '#1e293b' : '#f8fafc'} roughness={0.85} />
+      </mesh>
+      {[-1.4, 1.4].map((lx) => (
+        <mesh key={lx} position={[lx, 4.58, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.26, 20]} />
+          <meshBasicMaterial color="#fffbeb" />
+        </mesh>
+      ))}
+      <pointLight position={[0, 3.9, 0]} intensity={10} distance={9} color="#fff7ed" />
+
+      {/* Backlit WASHROOM plaque mounted cleanly above door */}
+      <mesh position={[-0.55, 4.18, 2.8]}>
+        <boxGeometry args={[2.35, 0.54, 0.06]} />
         <meshStandardMaterial map={signTex} />
       </mesh>
 
-      {/* Vanity counter + LED backlit mirror + 2 vessel sinks */}
-      <mesh position={[-1.25, 0.9, -1.72]} castShadow>
-        <boxGeometry args={[2.4, 0.14, 0.86]} />
-        <meshStandardMaterial color="#f8fafc" roughness={0.22} />
+      {/* Floating Marble Vanity Counter with walnut cabinet drawers & 2 vessel sinks */}
+      <mesh position={[-1.55, 0.62, -2.02]} castShadow>
+        <boxGeometry args={[2.65, 0.52, 0.94]} />
+        <meshStandardMaterial color={walnut} roughness={0.48} />
       </mesh>
-      <mesh position={[-1.25, 2.15, -2.14]}>
-        <boxGeometry args={[2.2, 1.35, 0.06]} />
-        <meshStandardMaterial color="#bae6fd" emissive="#38bdf8" emissiveIntensity={0.22} metalness={0.85} roughness={0.1} />
+      <mesh position={[-1.55, 0.92, -2.0]} castShadow>
+        <boxGeometry args={[2.72, 0.1, 1.0]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.2} />
       </mesh>
-      {[-1.85, -0.65].map((vx) => (
-        <mesh key={vx} position={[vx, 1.06, -1.72]}>
-          <cylinderGeometry args={[0.24, 0.18, 0.18, 18]} />
-          <meshStandardMaterial color="#ffffff" roughness={0.18} />
-        </mesh>
+      {/* Backlit LED Vanity Mirror */}
+      <mesh position={[-1.55, 2.2, -2.52]}>
+        <boxGeometry args={[2.56, 1.5, 0.05]} />
+        <meshStandardMaterial color="#e0f2fe" emissive="#bae6fd" emissiveIntensity={0.45} metalness={0.88} roughness={0.08} />
+      </mesh>
+      {/* Vessel sinks, chrome faucets & soap pumps */}
+      {[-2.18, -0.92].map((vx) => (
+        <group key={vx} position={[vx, 0.98, -2.0]}>
+          <mesh position={[0, 0.08, 0.06]}>
+            <cylinderGeometry args={[0.26, 0.18, 0.18, 20]} />
+            <meshStandardMaterial color="#ffffff" roughness={0.14} />
+          </mesh>
+          <mesh position={[0, 0.24, -0.22]}>
+            <cylinderGeometry args={[0.025, 0.028, 0.34, 10]} />
+            <meshStandardMaterial color="#cbd5e1" metalness={0.95} roughness={0.15} />
+          </mesh>
+          <mesh position={[0, 0.38, -0.11]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.018, 0.018, 0.22, 8]} />
+            <meshStandardMaterial color="#cbd5e1" metalness={0.95} roughness={0.15} />
+          </mesh>
+          <mesh position={[0.3, 0.1, -0.16]}>
+            <cylinderGeometry args={[0.045, 0.045, 0.16, 10]} />
+            <meshStandardMaterial color="#334155" roughness={0.35} />
+          </mesh>
+        </group>
       ))}
-      {/* Two sleek closed privacy stalls */}
-      {[0.75, 1.95].map((sx) => (
-        <mesh key={sx} position={[sx, 1.55, -0.95]}>
-          <boxGeometry args={[1.08, 3.0, 0.12]} />
-          <meshStandardMaterial color={isDark ? '#334155' : '#94a3b8'} roughness={0.45} />
-        </mesh>
+
+      {/* Wall-mounted automatic hand dryer & stainless bin */}
+      <mesh position={[-2.94, 1.55, -0.65]} castShadow>
+        <boxGeometry args={[0.18, 0.44, 0.36]} />
+        <meshStandardMaterial color="#e2e8f0" metalness={0.6} roughness={0.25} />
+      </mesh>
+      <mesh position={[-2.75, 0.34, -0.65]} castShadow>
+        <cylinderGeometry args={[0.2, 0.18, 0.64, 16]} />
+        <meshStandardMaterial color="#94a3b8" metalness={0.8} roughness={0.28} />
+      </mesh>
+
+      {/* Two complete enclosed privacy toilet stalls with partitions & doors */}
+      <mesh position={[0.35, 1.65, -1.25]}>
+        <boxGeometry args={[0.1, 3.2, 2.5]} />
+        <meshStandardMaterial color={isDark ? '#334155' : '#94a3b8'} roughness={0.45} />
+      </mesh>
+      <mesh position={[1.7, 1.65, -1.25]}>
+        <boxGeometry args={[0.1, 3.2, 2.5]} />
+        <meshStandardMaterial color={isDark ? '#334155' : '#94a3b8'} roughness={0.45} />
+      </mesh>
+      {[1.02, 2.38].map((sx, idx) => (
+        <group key={sx} position={[sx, 0, 0]}>
+          {/* Stall door with lock indicator */}
+          <mesh position={[0, 1.62, -0.02]}>
+            <boxGeometry args={[1.22, 3.05, 0.08]} />
+            <meshStandardMaterial color={isDark ? '#475569' : '#cbd5e1'} roughness={0.42} />
+          </mesh>
+          <mesh position={[-0.44, 1.48, 0.05]}>
+            <boxGeometry args={[0.09, 0.09, 0.04]} />
+            <meshStandardMaterial color={idx === 0 ? '#10b981' : '#10b981'} emissive="#10b981" emissiveIntensity={1.2} />
+          </mesh>
+          {/* Minimalist closed ceramic fixture inside stall */}
+          <mesh position={[0, 0.34, -1.9]}>
+            <cylinderGeometry args={[0.22, 0.18, 0.62, 14]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.18} />
+          </mesh>
+          <mesh position={[0, 0.85, -2.32]}>
+            <boxGeometry args={[0.42, 0.56, 0.24]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.18} />
+          </mesh>
+        </group>
       ))}
     </group>
   );

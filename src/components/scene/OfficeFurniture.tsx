@@ -623,33 +623,41 @@ export function AirConditioner({
   );
 }
 
-/** Working 3D Analog + Digital Wall Clock synced live to local system time */
+/** Crisp HiDPI 3D Analog + Digital Wall Clock with properly pivoted real-time moving hands */
 export function WallClock({
   position,
   rotationY = 0,
   theme,
+  scale = 1,
 }: {
   position: [number, number, number];
   rotationY?: number;
   theme: ThemeMode;
+  scale?: number;
 }) {
-  const hourRef = useRef<THREE.Mesh>(null);
-  const minRef = useRef<THREE.Mesh>(null);
-  const secRef = useRef<THREE.Mesh>(null);
+  const hourPivotRef = useRef<THREE.Group>(null);
+  const minPivotRef = useRef<THREE.Group>(null);
+  const secPivotRef = useRef<THREE.Group>(null);
   const lastSecRef = useRef<number>(-1);
 
   const faceTex = useMemo(() => {
     const tex = new THREE.CanvasTexture(createClockFaceCanvas(theme));
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     return tex;
   }, [theme]);
 
   const { digiCanvas, digiTex } = useMemo(() => {
     const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 64;
+    c.width = 1024;
+    c.height = 224;
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    t.minFilter = THREE.LinearFilter;
+    t.magFilter = THREE.LinearFilter;
     return { digiCanvas: c, digiTex: t };
   }, []);
 
@@ -663,63 +671,92 @@ export function WallClock({
     const s = now.getSeconds() + now.getMilliseconds() / 1000;
     const m = now.getMinutes() + s / 60;
     const h = (now.getHours() % 12) + m / 60;
-    if (secRef.current) secRef.current.rotation.z = -(s / 60) * Math.PI * 2;
-    if (minRef.current) minRef.current.rotation.z = -(m / 60) * Math.PI * 2;
-    if (hourRef.current) hourRef.current.rotation.z = -(h / 12) * Math.PI * 2;
+
+    // Pivot groups rotate clockwise around center (0,0,0) with each hand extending upward (+Y)!
+    if (secPivotRef.current) secPivotRef.current.rotation.z = -(s / 60) * Math.PI * 2;
+    if (minPivotRef.current) minPivotRef.current.rotation.z = -(m / 60) * Math.PI * 2;
+    if (hourPivotRef.current) hourPivotRef.current.rotation.z = -(h / 12) * Math.PI * 2;
 
     const wholeSec = now.getSeconds();
     if (wholeSec !== lastSecRef.current) {
       lastSecRef.current = wholeSec;
       const ctx = digiCanvas.getContext('2d');
       if (ctx) {
-        ctx.fillStyle = '#0b1222';
-        ctx.fillRect(0, 0, 256, 64);
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(2, 2, 252, 60);
-        ctx.fillStyle = '#e0f2fe';
-        ctx.font = 'bold 34px ui-monospace, monospace';
+        ctx.fillStyle = '#090f1d';
+        ctx.fillRect(0, 0, 1024, 224);
+        ctx.strokeStyle = theme === 'dark' ? '#38bdf8' : '#0284c7';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(8, 8, 1008, 208);
+
+        const timeStr = now.toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        });
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 124px ui-monospace, SFMono-Regular, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(
-          now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }),
-          128,
-          34
-        );
+        ctx.fillText(timeStr.toUpperCase(), 512, 118);
         digiTex.needsUpdate = true;
       }
     }
   });
 
+  const handColorMain = theme === 'dark' ? '#f8fafc' : '#0f172a';
+  const handColorMin = theme === 'dark' ? '#cbd5e1' : '#1e293b';
+
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+      {/* Brushed outer frame bezel */}
       <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <cylinderGeometry args={[0.72, 0.74, 0.1, 32]} />
+        <cylinderGeometry args={[0.88, 0.9, 0.12, 48]} />
         <meshStandardMaterial color={theme === 'dark' ? '#b49463' : '#334155'} metalness={0.82} roughness={0.28} />
       </mesh>
-      <mesh position={[0, 0, 0.055]}>
-        <circleGeometry args={[0.66, 32]} />
-        <meshBasicMaterial map={faceTex} />
+      {/* Razor-sharp dial face */}
+      <mesh position={[0, 0, 0.068]}>
+        <circleGeometry args={[0.81, 48]} />
+        <meshBasicMaterial map={faceTex} toneMapped={false} />
       </mesh>
-      <mesh ref={hourRef} position={[0, 0, 0.07]}>
-        <boxGeometry args={[0.044, 0.36, 0.015]} />
-        <meshStandardMaterial color={theme === 'dark' ? '#f8fafc' : '#0f172a'} />
+
+      {/* Hour hand pivot (anchored cleanly at center!) */}
+      <group ref={hourPivotRef} position={[0, 0, 0.092]}>
+        <mesh position={[0, 0.2, 0]}>
+          <boxGeometry args={[0.056, 0.44, 0.016]} />
+          <meshStandardMaterial color={handColorMain} roughness={0.3} />
+        </mesh>
+      </group>
+
+      {/* Minute hand pivot (anchored cleanly at center!) */}
+      <group ref={minPivotRef} position={[0, 0, 0.114]}>
+        <mesh position={[0, 0.28, 0]}>
+          <boxGeometry args={[0.038, 0.62, 0.016]} />
+          <meshStandardMaterial color={handColorMin} roughness={0.3} />
+        </mesh>
+      </group>
+
+      {/* Second hand pivot (anchored cleanly at center with short counterweight!) */}
+      <group ref={secPivotRef} position={[0, 0, 0.136]}>
+        <mesh position={[0, 0.25, 0]}>
+          <boxGeometry args={[0.02, 0.68, 0.014]} />
+          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.65} toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* Center brass cap pin */}
+      <mesh position={[0, 0, 0.155]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.055, 0.055, 0.028, 20]} />
+        <meshStandardMaterial color="#b49463" metalness={0.9} roughness={0.2} />
       </mesh>
-      <mesh ref={minRef} position={[0, 0, 0.08]}>
-        <boxGeometry args={[0.03, 0.5, 0.015]} />
-        <meshStandardMaterial color={theme === 'dark' ? '#cbd5e1' : '#334155'} />
+
+      {/* Razor-sharp live digital HH:MM:SS AM/PM readout directly below dial */}
+      <mesh position={[0, -1.16, 0.06]}>
+        <boxGeometry args={[1.64, 0.38, 0.05]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.6} roughness={0.35} />
       </mesh>
-      <mesh ref={secRef} position={[0, 0, 0.092]}>
-        <boxGeometry args={[0.016, 0.54, 0.012]} />
-        <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={0.5} />
-      </mesh>
-      <mesh position={[0, 0, 0.105]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.045, 0.045, 0.02, 16]} />
-        <meshStandardMaterial color="#b49463" metalness={0.9} />
-      </mesh>
-      {/* Crisp live digital time strip right underneath analog dial */}
-      <mesh position={[0, -0.94, 0.04]}>
-        <planeGeometry args={[1.05, 0.26]} />
+      <mesh position={[0, -1.16, 0.09]}>
+        <planeGeometry args={[1.56, 0.34]} />
         <meshBasicMaterial map={digiTex} toneMapped={false} />
       </mesh>
     </group>

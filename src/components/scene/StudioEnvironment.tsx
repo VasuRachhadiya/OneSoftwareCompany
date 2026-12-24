@@ -477,18 +477,18 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
           <boxGeometry args={[ROOM_HALF * 2 + 0.4, WALL_HEIGHT, 0.28]} />
           <meshStandardMaterial color={wallColor} roughness={0.88} />
         </mesh>
-        <mesh position={[0, 1.75, 0.17]}>
-          <boxGeometry args={[7.2, 3.5, 0.06]} />
+        <mesh position={[0, 0.85, 0.17]}>
+          <boxGeometry args={[7.2, 3.3, 0.06]} />
           <meshStandardMaterial color={isDark ? '#334155' : '#94a3b8'} roughness={0.35} metalness={0.5} />
         </mesh>
-        <mesh position={[0, 1.75, 0.21]}>
-          <planeGeometry args={[6.96, 3.26]} />
+        <mesh position={[0, 0.85, 0.21]}>
+          <planeGeometry args={[6.96, 3.06]} />
           <meshStandardMaterial map={textures.board} roughness={0.22} />
         </mesh>
         <OfficeBookshelf position={[-7.8, FLOOR_Y, 0.65]} isDark={isDark} />
 
-        {/* Live Working Real-Time Analog + Digital Wall Clock above Sprint Whiteboard */}
-        <WallClock position={[0, 4.45, 0.22]} theme={theme} />
+        {/* Razor-sharp Main Office Real-Time Analog + Digital Wall Clock centered cleanly above whiteboard */}
+        <WallClock position={[0, 4.48, 0.24]} theme={theme} scale={1.12} />
 
         {/* Split Inverter AC Unit mounted high on front wall */}
         <AirConditioner position={[-10.2, 4.65, 0.35]} />
@@ -507,9 +507,8 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
       {/* Second Split Inverter AC Unit mounted high on left feature wall */}
       <AirConditioner position={[-ROOM_HALF + 0.36, 4.7, 0]} rotationY={Math.PI / 2} />
 
-      {/* Additional framed gallery painting & live clock on lobby wall */}
+      {/* Additional framed gallery painting on left-side pier beside back window */}
       <GalleryPainting position={[-14.2, 2.0, -ROOM_HALF + 0.22]} variant="c" width={1.9} height={2.35} />
-      <WallClock position={[0, 4.55, -ROOM_HALF + 0.24]} theme={theme} />
 
       {/* === DEDICATED CAMPUS OFFICE ROOMS === */}
 

@@ -336,47 +336,55 @@ export function createWallArtCanvas(variant: 'a' | 'b' | 'c' | 'd'): HTMLCanvasE
   return canvas;
 }
 
-/** Analog wall clock face texture with numerals & hour/minute tick marks */
+/** Razor-sharp 1024x1024 analog wall clock face texture with bold numerals & high-contrast ticks */
 export function createClockFaceCanvas(theme: ThemeMode): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 1024;
+  canvas.height = 1024;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
 
   const isDark = theme === 'dark';
   ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
   ctx.beginPath();
-  ctx.arc(256, 256, 252, 0, Math.PI * 2);
+  ctx.arc(512, 512, 504, 0, Math.PI * 2);
   ctx.fill();
 
-  // Ticks
+  // Subtle inner bezel ring for depth
+  ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.35)' : 'rgba(15, 23, 42, 0.14)';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(512, 512, 476, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Crisp minute & hour tick marks
   for (let i = 0; i < 60; i++) {
     const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
     const isHour = i % 5 === 0;
-    const rOuter = 232;
-    const rInner = isHour ? 202 : 218;
-    ctx.strokeStyle = isHour ? (isDark ? '#e2e8f0' : '#0f172a') : '#64748b';
-    ctx.lineWidth = isHour ? 7 : 3;
+    const rOuter = 458;
+    const rInner = isHour ? 400 : 430;
+    ctx.strokeStyle = isHour ? (isDark ? '#f8fafc' : '#0f172a') : '#64748b';
+    ctx.lineWidth = isHour ? 16 : 7;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(256 + Math.cos(a) * rInner, 256 + Math.sin(a) * rInner);
-    ctx.lineTo(256 + Math.cos(a) * rOuter, 256 + Math.sin(a) * rOuter);
+    ctx.moveTo(512 + Math.cos(a) * rInner, 512 + Math.sin(a) * rInner);
+    ctx.lineTo(512 + Math.cos(a) * rOuter, 512 + Math.sin(a) * rOuter);
     ctx.stroke();
   }
 
-  // Hour numerals
-  ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
-  ctx.font = 'bold 42px system-ui, sans-serif';
+  // Bold high-contrast hour numerals
+  ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+  ctx.font = 'bold 92px system-ui, -apple-system, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let h = 1; h <= 12; h++) {
     const a = (h / 12) * Math.PI * 2 - Math.PI / 2;
-    ctx.fillText(String(h), 256 + Math.cos(a) * 168, 256 + Math.sin(a) * 168);
+    ctx.fillText(String(h), 512 + Math.cos(a) * 324, 512 + Math.sin(a) * 324 + 4);
   }
 
   ctx.fillStyle = isDark ? '#38bdf8' : '#0284c7';
-  ctx.font = 'bold 18px ui-monospace, monospace';
-  ctx.fillText('OSC · HQ', 256, 336);
+  ctx.font = 'bold 34px ui-monospace, monospace';
+  ctx.fillText('OSC · HQ', 512, 668);
   return canvas;
 }
 
