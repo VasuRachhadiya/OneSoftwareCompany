@@ -150,27 +150,31 @@ export function TopBar() {
             'studio-pill flex h-8 w-8 items-center justify-center rounded-full transition md:h-9 md:w-9',
             activityOpen && 'border-cyan-400/60 text-cyan-400'
           )}
+          aria-label="Toggle collaboration activity log"
+          aria-pressed={activityOpen}
           title="Studio Collaboration Log"
         >
-          <Activity className="h-4 w-4" />
+          <Activity className="h-4 w-4" aria-hidden="true" />
         </button>
 
         {/* Theme Toggle */}
         <button
           onClick={toggleTheme}
           className="studio-pill flex h-8 w-8 items-center justify-center rounded-full transition hover:border-cyan-400/50 md:h-9 md:w-9"
+          aria-label={isDark ? 'Switch to Bright Modern Office theme' : 'Switch to Dark Studio theme'}
           title={isDark ? 'Switch to Bright Modern Office' : 'Switch to Dark Studio'}
         >
-          {isDark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4 text-slate-700" />}
+          {isDark ? <Sun className="h-4 w-4 text-amber-300" aria-hidden="true" /> : <Moon className="h-4 w-4 text-slate-700" aria-hidden="true" />}
         </button>
 
         {/* Settings Button */}
         <button
           onClick={() => setSettingsModalOpen(true)}
           className="studio-pill relative flex h-8 w-8 items-center justify-center rounded-full transition hover:border-cyan-400/50 md:h-9 md:w-9"
+          aria-label="Open Studio AI and Privacy Settings"
           title={isLive ? 'Gemini Live API Connected' : 'Settings (Currently Demo Mode)'}
         >
-          <Settings className="h-4 w-4" />
+          <Settings className="h-4 w-4" aria-hidden="true" />
           <span
             className={cn(
               'absolute right-1 top-1 h-2 w-2 rounded-full ring-2',

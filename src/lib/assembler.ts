@@ -79,6 +79,20 @@ Open \`preview/index.html\` directly in any modern browser to run the assembled 
 `;
 
   root.file('README.md', readme);
+  root.file(
+    'ai-manifest.json',
+    JSON.stringify(
+      {
+        generator: 'OneSoftwareCompany',
+        is_ai_generated: true,
+        exported_at_utc: new Date().toISOString(),
+        disclosure:
+          'This bundle was generated with AI assistance (EU AI Act Art. 50). Review security, licensing, and accuracy before production deployment.',
+      },
+      null,
+      2
+    )
+  );
   root.file('preview/index.html', previewHtml);
 
   Object.values(files).forEach((entry) => {

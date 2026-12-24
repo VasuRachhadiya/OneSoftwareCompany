@@ -30,9 +30,10 @@ export function ActivityDrawer() {
             </div>
             <button
               onClick={() => setOpen(false)}
+              aria-label="Close collaboration activity drawer"
               className="rounded-full p-1 opacity-70 transition hover:opacity-100"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
           <div className="flex-1 space-y-2 overflow-y-auto p-3">

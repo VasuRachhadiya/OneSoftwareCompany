@@ -6,6 +6,7 @@ import { Check, Copy, Download, FileCode2, Save } from 'lucide-react';
 import { useStudioStore } from '@/store/useStudioStore';
 import { AgentId } from '@/types/studio';
 import { cn } from '@/lib/utils';
+import { useConsentStore } from '@/compliance/consentStore';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
@@ -34,6 +35,9 @@ export function CodeEditorPane({ agentId }: CodeEditorPaneProps) {
   const [copied, setCopied] = useState(false);
   const [monacoFailed, setMonacoFailed] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
+  const externalEditorCdn = useConsentStore((s) => s.prefs.externalEditorCdn);
+  const openConsentSettings = useConsentStore((s) => s.openSettings);
+  const useRemoteMonaco = externalEditorCdn && !monacoFailed;
 
   const visibleList = showAllFiles ? allFiles : agentFiles.length > 0 ? agentFiles : allFiles;
 
@@ -190,7 +194,7 @@ export function CodeEditorPane({ agentId }: CodeEditorPaneProps) {
         </div>
 
         <div className="relative min-h-[280px] flex-1">
-          {!monacoFailed ? (
+          {useRemoteMonaco ? (
             <MonacoEditor
               height="100%"
               language={activeFile.language === 'prisma' ? 'graphql' : activeFile.language}
@@ -211,18 +215,30 @@ export function CodeEditorPane({ agentId }: CodeEditorPaneProps) {
             />
           ) : (
             <textarea
+              aria-label={`Code editor for ${activeFile.path}`}
               value={activeFile.content}
               onChange={(e) => handleChange(e.target.value)}
               spellCheck={false}
               className="h-full w-full resize-none bg-[#080d18] p-4 font-mono text-xs leading-5 text-slate-100 outline-none"
             />
           )}
-          {/* Fallback toggle for slow/offline environments */}
+          {/* Fallback / consent toggle for external Monaco CDN */}
           <button
-            onClick={() => setMonacoFailed((v) => !v)}
-            className="absolute bottom-2 right-3 rounded bg-slate-900/90 px-2 py-0.5 font-mono text-[10px] text-slate-500 opacity-70 transition hover:text-slate-200 hover:opacity-100"
+            type="button"
+            onClick={() => {
+              if (!externalEditorCdn) {
+                openConsentSettings();
+              } else {
+                setMonacoFailed((v) => !v);
+              }
+            }}
+            className="absolute bottom-2 right-3 rounded bg-slate-900/90 px-2 py-0.5 font-mono text-[10px] text-slate-400 transition hover:text-slate-100"
           >
-            {monacoFailed ? 'Use Monaco' : 'Plain Editor'}
+            {!externalEditorCdn
+              ? 'Enable Monaco CDN'
+              : monacoFailed
+                ? 'Use Monaco'
+                : 'Plain Editor'}
           </button>
         </div>
       </div>

@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle2, Eye, EyeOff, KeyRound, Sparkles, Trash2, X } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, KeyRound, ShieldCheck, Sparkles, Trash2, X } from 'lucide-react';
 import { useStudioStore } from '@/store/useStudioStore';
+import { useConsentStore } from '@/compliance/consentStore';
+import { COMPLIANCE_CONFIG } from '@/compliance/compliance.config';
 
 export function SettingsModal() {
   const open = useStudioStore((s) => s.settingsModalOpen);
@@ -15,6 +18,7 @@ export function SettingsModal() {
   const setModelName = useStudioStore((s) => s.setModelName);
   const simulationMode = useStudioStore((s) => s.simulationMode);
   const setSimulationMode = useStudioStore((s) => s.setSimulationMode);
+  const openPrivacySettings = useConsentStore((s) => s.openSettings);
 
   const [draftKey, setDraftKey] = useState(geminiApiKey);
   const [showKey, setShowKey] = useState(false);
@@ -64,9 +68,10 @@ export function SettingsModal() {
               </div>
               <button
                 onClick={() => setOpen(false)}
+                aria-label="Close settings modal"
                 className="rounded-full p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
@@ -84,6 +89,8 @@ export function SettingsModal() {
                 </div>
                 <button
                   type="button"
+                  aria-label="Toggle Demo Simulation Mode"
+                  aria-pressed={simulationMode}
                   onClick={() => setSimulationMode(!simulationMode)}
                   className={`relative h-6 w-11 rounded-full transition ${
                     simulationMode ? 'bg-amber-400' : 'bg-emerald-500'
@@ -145,6 +152,38 @@ export function SettingsModal() {
                   <option value="gemini-2.0-flash">gemini-2.0-flash (Legacy Fast)</option>
                 </select>
               </label>
+
+              {/* Privacy, Consent & Legal Links */}
+              <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-white">
+                    <ShieldCheck className="h-4 w-4 text-cyan-400" aria-hidden="true" />
+                    Privacy &amp; Compliance
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      openPrivacySettings();
+                    }}
+                    className="rounded-full border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-300 hover:bg-cyan-500/20"
+                  >
+                    Privacy Choices
+                  </button>
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-300">
+                  {COMPLIANCE_CONFIG.routes.map((r) => (
+                    <Link
+                      key={r.path}
+                      href={r.path}
+                      onClick={() => setOpen(false)}
+                      className="underline hover:text-cyan-300"
+                    >
+                      {r.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="mt-6 flex items-center justify-between gap-2">

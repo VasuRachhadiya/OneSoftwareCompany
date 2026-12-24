@@ -2,6 +2,8 @@ import { GoogleGenAI } from '@google/genai';
 import { NextRequest } from 'next/server';
 import { AGENT_MAP } from '@/lib/agents';
 import { AgentId } from '@/types/studio';
+import { appendSecurityAuditLog, checkRateLimit } from '@/compliance/auditLogger';
+import { scrubPii } from '@/compliance/piiScrubber';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,6 +18,22 @@ interface StreamRequestBody {
 }
 
 export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip');
+  const limit = checkRateLimit(ip, 'agent_stream', 40, 60_000);
+  if (!limit.allowed) {
+    appendSecurityAuditLog({
+      actorId: 'client',
+      action: 'ai.stream',
+      targetResource: '/api/agent/stream',
+      ip,
+      status: 'rate_limited',
+    });
+    return new Response(
+      JSON.stringify({ error: `Rate limit exceeded. Retry in ${limit.retryAfterSec}s.` }),
+      { status: 429, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+
   let body: StreamRequestBody;
   try {
     body = (await req.json()) as StreamRequestBody;
@@ -30,6 +48,14 @@ export async function POST(req: NextRequest) {
   const apiKey = headerKey || process.env.GEMINI_API_KEY?.trim();
 
   if (!apiKey) {
+    appendSecurityAuditLog({
+      actorId: 'client',
+      action: 'ai.stream',
+      targetResource: `/api/agent/stream/${body.agentId ?? 'unknown'}`,
+      ip,
+      status: 'denied',
+      detail: 'missing_api_key',
+    });
     return new Response(
       JSON.stringify({
         error: 'No Gemini API key provided. Add your key in Settings or enable Demo Mode.',
@@ -88,11 +114,28 @@ export async function POST(req: NextRequest) {
             send({ chunk: text });
           }
         }
-        send({ done: true });
+        send({ done: true, is_ai_generated: true });
+        appendSecurityAuditLog({
+          actorId: 'client',
+          action: 'ai.stream',
+          targetResource: `/api/agent/stream/${agent.id}`,
+          ip,
+          status: 'ok',
+          detail: `model=${model}`,
+        });
       } catch (err: unknown) {
-        const message =
+        const rawMessage =
           err instanceof Error ? err.message : 'Unexpected error calling Gemini API.';
-        send({ error: message });
+        const message = scrubPii(rawMessage);
+        appendSecurityAuditLog({
+          actorId: 'client',
+          action: 'ai.stream',
+          targetResource: `/api/agent/stream/${agent.id}`,
+          ip,
+          status: 'error',
+          detail: message,
+        });
+        send({ error: message, is_ai_generated: false });
       } finally {
         controller.close();
       }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
+import { ConsentBanner } from '@/compliance/ConsentBanner';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -38,7 +39,10 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        <ConsentBanner />
+      </body>
     </html>
   );
 }

@@ -10,6 +10,7 @@ import { StudioEnvironment } from '@/components/scene/StudioEnvironment';
 import { Workstation } from '@/components/scene/Workstation';
 import { MONITOR_LOCAL_POS, WORKSTATION_RADIUS } from '@/components/scene/constants';
 import { useStudioStore } from '@/store/useStudioStore';
+import { safeLogError } from '@/compliance/piiScrubber';
 import { AgentWorkstationMeta } from '@/types/studio';
 
 interface SceneControllerProps {
@@ -126,7 +127,7 @@ class CanvasErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('[3D Scene ErrorBoundary]', error, info);
+    safeLogError('3D Scene ErrorBoundary', `${error.message} ${info.componentStack ?? ''}`);
   }
 
   render() {

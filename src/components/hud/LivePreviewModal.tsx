@@ -13,6 +13,7 @@ import {
 import { assembleLivePreviewHtml, exportProjectAsZip } from '@/lib/assembler';
 import { useStudioStore } from '@/store/useStudioStore';
 import { cn } from '@/lib/utils';
+import { AiGeneratedBadge } from '@/compliance/AiDisclosure';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
 
@@ -90,8 +91,9 @@ export function LivePreviewModal() {
                   <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate font-display text-sm font-bold text-white">
-                    {projectTitle} — Live Preview
+                  <div className="flex items-center gap-2 truncate font-display text-sm font-bold text-white">
+                    <span className="truncate">{projectTitle} — Live Preview</span>
+                    <AiGeneratedBadge />
                   </div>
                   <div className="text-[11px] text-slate-400">
                     Sandboxed iframe · {fileCount || 1} project artifact{fileCount === 1 ? '' : 's'} synchronized

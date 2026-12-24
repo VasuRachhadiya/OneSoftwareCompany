@@ -20,6 +20,7 @@ import { PROJECT_TEMPLATES } from '@/lib/templates';
 import { useStudioStore } from '@/store/useStudioStore';
 import { TemplateId } from '@/types/studio';
 import { cn } from '@/lib/utils';
+import { AiInteractionNotice } from '@/compliance/AiDisclosure';
 
 interface SpeechRecognitionLike {
   continuous: boolean;
@@ -127,7 +128,10 @@ export function BossCommandBar() {
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-center px-3 pb-3 md:px-6 md:pb-5">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex flex-col items-center px-3 pb-7 md:px-6 md:pb-8">
+      {/* Unavoidable EU AI Act Art. 50 notice before first interaction */}
+      <AiInteractionNotice />
+
       {/* Quick-start templates (table view) OR targeted quick commands (monitor view) */}
       <div className="pointer-events-auto mb-2 flex max-w-4xl flex-wrap items-center justify-center gap-1.5">
         {isTargeted && targetMeta
@@ -198,6 +202,7 @@ export function BossCommandBar() {
 
         {/* Prompt Input */}
         <input
+          aria-label={isTargeted && targetMeta ? `Command for ${targetMeta.name}` : 'Command for OneSoftwareCompany AI team'}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={
@@ -232,6 +237,7 @@ export function BossCommandBar() {
                 ? 'border-slate-700 bg-slate-800/70 text-slate-300 hover:border-cyan-400/50 hover:text-white'
                 : 'border-slate-300 bg-white/80 text-slate-700 hover:border-sky-500'
           )}
+          aria-label={isSpeechListening ? 'Stop voice recording' : 'Start voice command'}
           title={isSpeechListening ? 'Stop listening' : 'Speak Boss command (Web Speech API)'}
         >
           {isSpeechListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}

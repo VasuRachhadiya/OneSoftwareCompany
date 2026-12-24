@@ -21,6 +21,7 @@ import { CodeEditorPane } from '@/components/monitor/CodeEditorPane';
 import { SpecializedViews } from '@/components/monitor/SpecializedViews';
 import { STATUS_COLORS, STATUS_LABELS } from '@/types/studio';
 import { cn } from '@/lib/utils';
+import { AiGeneratedBadge } from '@/compliance/AiDisclosure';
 
 type MonitorTab = 'overview' | 'stream' | 'code';
 
@@ -119,6 +120,7 @@ export function MonitorOS() {
                       >
                         {meta.badgeText}
                       </span>
+                      <AiGeneratedBadge className="hidden sm:inline-flex" />
                     </div>
                     <p className="truncate text-[11px] text-slate-400">
                       {meta.role} · {state.currentTask}
@@ -158,9 +160,10 @@ export function MonitorOS() {
                   <button
                     onClick={() => focusAgent(AGENTS[prevIdx].id)}
                     className="p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                    aria-label={`Previous workstation: ${AGENTS[prevIdx].shortName}`}
                     title={`Previous: ${AGENTS[prevIdx].shortName}`}
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <span className="px-1 font-mono text-[10px] text-slate-500">
                     {meta.seatIndex + 1}/8
@@ -168,9 +171,10 @@ export function MonitorOS() {
                   <button
                     onClick={() => focusAgent(AGENTS[nextIdx].id)}
                     className="p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-white"
+                    aria-label={`Next workstation: ${AGENTS[nextIdx].shortName}`}
                     title={`Next: ${AGENTS[nextIdx].shortName}`}
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>

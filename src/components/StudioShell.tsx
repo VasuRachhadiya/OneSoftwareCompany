@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { TopBar } from '@/components/hud/TopBar';
 import { WorkstationRail } from '@/components/hud/WorkstationRail';
 import { BossCommandBar } from '@/components/hud/BossCommandBar';
@@ -10,6 +11,7 @@ import { SettingsModal } from '@/components/hud/SettingsModal';
 import { ActivityDrawer } from '@/components/hud/ActivityDrawer';
 import { MonitorOS } from '@/components/monitor/MonitorOS';
 import { useStudioStore } from '@/store/useStudioStore';
+import { useConsentStore } from '@/compliance/consentStore';
 
 const OfficeScene = dynamic(() => import('@/components/scene/OfficeScene'), {
   ssr: false,
@@ -28,6 +30,7 @@ const OfficeScene = dynamic(() => import('@/components/scene/OfficeScene'), {
 export function StudioShell() {
   const hydrateFromStorage = useStudioStore((s) => s.hydrateFromStorage);
   const setServerKeyAvailable = useStudioStore((s) => s.setServerKeyAvailable);
+  const openPrivacySettings = useConsentStore((s) => s.openSettings);
 
   useEffect(() => {
     hydrateFromStorage();
@@ -70,6 +73,41 @@ export function StudioShell() {
 
       {/* Gemini API / Demo Mode Settings Modal */}
       <SettingsModal />
+
+      {/* Minimal accessible compliance footer strip */}
+      <footer className="pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex items-center justify-center gap-x-3 gap-y-0.5 bg-transparent px-3 py-1 text-[10px] opacity-75 hover:opacity-100">
+        <Link href="/privacy-policy" className="hover:underline">
+          Privacy
+        </Link>
+        <Link href="/terms" className="hover:underline">
+          Terms
+        </Link>
+        <Link href="/cookies" className="hover:underline">
+          Cookies
+        </Link>
+        <Link href="/grievance" className="hover:underline">
+          Grievance
+        </Link>
+        <Link href="/privacy-rights" className="hover:underline">
+          Rights
+        </Link>
+        <Link href="/delete-account" className="hover:underline">
+          Delete Data
+        </Link>
+        <Link href="/accessibility" className="hover:underline">
+          Accessibility
+        </Link>
+        <Link href="/licenses" className="hover:underline">
+          Licenses
+        </Link>
+        <button
+          type="button"
+          onClick={openPrivacySettings}
+          className="hover:underline"
+        >
+          Privacy Choices
+        </button>
+      </footer>
     </main>
   );
 }
