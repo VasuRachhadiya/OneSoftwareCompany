@@ -10,6 +10,7 @@ import {
   MONITOR_WIDTH,
   WORKSTATION_RADIUS,
 } from '@/components/scene/constants';
+import { ExecutiveChair } from '@/components/scene/OfficeFurniture';
 import {
   drawBadgeCanvas,
   drawDeskPlateCanvas,
@@ -370,6 +371,13 @@ export function Workstation({ meta, theme, onSelect, isDraggingRef }: Workstatio
           toneMapped={false}
         />
       </mesh>
+
+      {/* Real ergonomic executive swivel office chair tucked neatly at every workstation */}
+      <ExecutiveChair
+        accentColor={meta.accentColor}
+        theme={theme}
+        pivotAngle={meta.seatIndex % 2 === 0 ? 0.24 : -0.22}
+      />
 
       {/* Glowing front-edge desk nameplate tilted nicely toward the viewer */}
       <mesh position={[0, 0.048, 0.54]} rotation={[-0.68, 0, 0]}>

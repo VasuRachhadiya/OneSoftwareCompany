@@ -86,8 +86,8 @@ function CameraAndTableRig({
       const forwardX = Math.sin(worldAngle);
       const forwardZ = Math.cos(worldAngle);
 
-      // Stand ~1.35m straight in front of the curved monitor looking directly into it
-      desiredPosRef.current.set(wx + forwardX * 1.32, MONITOR_LOCAL_POS[1] + 0.14, wz + forwardZ * 1.32);
+      // Stand ~1.16m straight in front of curved monitor (comfortably ahead of chair backrest!)
+      desiredPosRef.current.set(wx + forwardX * 1.16, MONITOR_LOCAL_POS[1] + 0.12, wz + forwardZ * 1.16);
       desiredLookRef.current.set(wx, MONITOR_LOCAL_POS[1], wz);
 
       camera.position.lerp(desiredPosRef.current, Math.min(1, dt * 6.2));
@@ -159,8 +159,8 @@ export default function OfficeScene() {
   const tableGroupRef = useRef<THREE.Group | null>(null);
   const tableRotVelRef = useRef(0);
   const targetTableRotRef = useRef<number | null>(null);
-  const elevRef = useRef(0.36); // Natural standing eye-level perspective revealing office walls, skyline windows & all 8 monitors
-  const zoomDistRef = useRef(8.2);
+  const elevRef = useRef(0.32); // Low cinematic eye-level framing table, chairs, sofa lounge, reception & skyline
+  const zoomDistRef = useRef(9.1);
 
   const isDraggingRef = useRef(false);
   const pointerDownRef = useRef<{ x: number; y: number; active: boolean; moved: number }>({
@@ -221,7 +221,7 @@ export default function OfficeScene() {
     if (viewMode !== 'table') return;
     targetTableRotRef.current = null;
     if (e.ctrlKey || e.metaKey) {
-      zoomDistRef.current = THREE.MathUtils.clamp(zoomDistRef.current + e.deltaY * 0.01, 5.8, 9.4);
+      zoomDistRef.current = THREE.MathUtils.clamp(zoomDistRef.current + e.deltaY * 0.01, 5.8, 11.2);
     } else {
       // Smoothly spin table around its vertical axis on scroll wheel
       const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.0012;
