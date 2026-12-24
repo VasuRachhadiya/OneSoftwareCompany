@@ -1,12 +1,13 @@
 import { ThemeMode } from '@/types/studio';
 
-/** Procedural staggered hardwood plank floor texture (oak in light, walnut in dark) */
+/** Procedural staggered 1024x1024 hardwood plank floor texture (oak in light, walnut in dark) */
 export function createWoodFloorCanvas(theme: ThemeMode): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 1024;
+  canvas.height = 1024;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
+  ctx.scale(2, 2);
 
   const isDark = theme === 'dark';
   const basePalette = isDark
@@ -76,13 +77,14 @@ export function createRugCanvas(theme: ThemeMode): HTMLCanvasElement {
   return canvas;
 }
 
-/** Procedural city skyline vista seen through floor-to-ceiling office windows */
+/** Procedural high-res 1536x768 city skyline vista seen through floor-to-ceiling office windows */
 export function createSkylineCanvas(theme: ThemeMode): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 512;
+  canvas.width = 1536;
+  canvas.height = 768;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
+  ctx.scale(1.5, 1.5);
 
   const isDark = theme === 'dark';
 

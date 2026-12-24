@@ -18,6 +18,7 @@ interface SceneControllerProps {
   orbitVelRef: React.MutableRefObject<number>;
   elevRef: React.MutableRefObject<number>;
   zoomDistRef: React.MutableRefObject<number>;
+  zoomTargetRef: React.MutableRefObject<number>;
 }
 
 function CameraAndTableRig({
@@ -25,6 +26,7 @@ function CameraAndTableRig({
   orbitVelRef,
   elevRef,
   zoomDistRef,
+  zoomTargetRef,
 }: SceneControllerProps) {
   const { camera } = useThree();
   const viewMode = useStudioStore((s) => s.viewMode);
@@ -83,7 +85,7 @@ function CameraAndTableRig({
       cabins: { pos: [8.4, 1.45, -7.6], look: [11.6, 0.3, -14.4] },
       snacks: { pos: [-9.0, 1.25, 1.6], look: [-15.2, 0.2, 0.6] },
       gameZone: { pos: [-7.2, 1.55, 7.2], look: [-12.6, 0.0, 13.0] },
-      washroom: { pos: [7.6, 1.45, 7.6], look: [13.6, 0.35, 13.6] },
+      washroom: { pos: [14.8, 1.35, 7.6], look: [14.8, 0.35, 14.8] },
     };
 
     const preset = presetViews[cameraTarget];
@@ -96,12 +98,18 @@ function CameraAndTableRig({
       return;
     }
 
-    // TRUE 360-DEGREE OFFICE ORBIT: drag/scroll orbits the camera smoothly all around the entire 3D office!
+    // Smooth inertia for 360° drag orbit + smooth scroll wheel zoom
     orbitYawRef.current += orbitVelRef.current * dt;
-    orbitVelRef.current *= Math.exp(-4.6 * dt);
-    if (Math.abs(orbitVelRef.current) < 0.0005) {
+    orbitVelRef.current *= Math.exp(-5.0 * dt);
+    if (Math.abs(orbitVelRef.current) < 0.0004) {
       orbitVelRef.current = 0;
     }
+
+    zoomDistRef.current = THREE.MathUtils.lerp(
+      zoomDistRef.current,
+      zoomTargetRef.current,
+      Math.min(1, dt * 8.5)
+    );
 
     const dist = zoomDistRef.current;
     const elev = elevRef.current;
@@ -166,6 +174,7 @@ export default function OfficeScene() {
   const orbitVelRef = useRef(0);
   const elevRef = useRef(0.32); // Low cinematic eye-level framing table, chairs, sofa lounge, reception & skyline
   const zoomDistRef = useRef(9.1);
+  const zoomTargetRef = useRef(9.1);
 
   const isDraggingRef = useRef(false);
   const pointerDownRef = useRef<{ x: number; y: number; active: boolean; moved: number }>({
@@ -223,14 +232,12 @@ export default function OfficeScene() {
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (viewMode !== 'table') return;
     if (cameraTarget !== 'table') setCameraTarget('table');
-    if (e.ctrlKey || e.metaKey) {
-      zoomDistRef.current = THREE.MathUtils.clamp(zoomDistRef.current + e.deltaY * 0.01, 5.8, 13.8);
-    } else {
-      // Smoothly orbit 360° around the entire 3D office on scroll wheel
-      const delta = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * 0.0012;
-      orbitYawRef.current += delta;
-      orbitVelRef.current = THREE.MathUtils.clamp(orbitVelRef.current + delta * 16, -4.5, 4.5);
-    }
+    // Scroll wheel smoothly zooms in & out; drag mouse to orbit 360° around the entire office
+    zoomTargetRef.current = THREE.MathUtils.clamp(
+      zoomTargetRef.current + e.deltaY * 0.0085,
+      4.8,
+      15.2
+    );
   };
 
   return (
@@ -248,10 +255,15 @@ export default function OfficeScene() {
     >
       <CanvasErrorBoundary>
         <Canvas
-          shadows
-          dpr={[1, 1.75]}
-          camera={{ position: [0, 3.6, 7.2], fov: 44, near: 0.1, far: 80 }}
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
+          shadows="percentage"
+          dpr={[1, 2]}
+          camera={{ position: [0, 3.6, 8.2], fov: 44, near: 0.1, far: 95 }}
+          gl={{
+            antialias: true,
+            powerPreference: 'high-performance',
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.08,
+          }}
         >
           <StudioEnvironment theme={theme} />
 
@@ -274,6 +286,7 @@ export default function OfficeScene() {
             orbitVelRef={orbitVelRef}
             elevRef={elevRef}
             zoomDistRef={zoomDistRef}
+            zoomTargetRef={zoomTargetRef}
           />
         </Canvas>
       </CanvasErrorBoundary>

@@ -160,7 +160,7 @@ export function WorkstationRail() {
         <span className="font-mono">
           {hoveredAgentId
             ? 'Click to open full-screen OS view'
-            : 'Drag or scroll to orbit 360° around the entire office · Click Receptionist or any system'}
+            : 'Drag to orbit 360° around office · Scroll to zoom in/out · Click any system or Receptionist'}
         </span>
       </div>
     </div>

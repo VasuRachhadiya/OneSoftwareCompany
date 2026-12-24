@@ -654,16 +654,19 @@ export function WashroomSuite({
     ft.colorSpace = THREE.SRGBColorSpace;
     ft.wrapS = ft.wrapT = THREE.RepeatWrapping;
     ft.repeat.set(4, 4);
+    ft.anisotropy = 8;
 
     const wt = new THREE.CanvasTexture(createWallTileCanvas(theme));
     wt.colorSpace = THREE.SRGBColorSpace;
     wt.wrapS = wt.wrapT = THREE.RepeatWrapping;
     wt.repeat.set(3, 2);
+    wt.anisotropy = 8;
 
     const st = new THREE.CanvasTexture(
       createPlaqueCanvas('WASHROOM · WC', 'MEN / WOMEN · RESTROOM', '#38bdf8')
     );
     st.colorSpace = THREE.SRGBColorSpace;
+    st.anisotropy = 8;
     return { floorTileTex: ft, wallTileTex: wt, signTex: st };
   }, [theme]);
 
@@ -675,7 +678,9 @@ export function WashroomSuite({
 
   const trim = isDark ? '#1e293b' : '#475569';
   const walnut = isDark ? '#4a3525' : '#8c6244';
-  const outerWall = isDark ? '#252f42' : '#e2e8f0';
+  const outerWall = isDark ? '#252f42' : '#eef1f5';
+  const fullHeight = 7.45; // Matches office ceiling (CEILING_Y 5.8 - FLOOR_Y -1.65) flush!
+  const midY = fullHeight / 2;
 
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
@@ -685,42 +690,55 @@ export function WashroomSuite({
         <meshStandardMaterial map={floorTileTex} roughness={0.25} metalness={0.08} />
       </mesh>
 
-      {/* Solid Back Wall (-Z) tiled inside */}
-      <mesh position={[0, 2.3, -2.65]} receiveShadow>
-        <boxGeometry args={[6.4, 4.6, 0.18]} />
-        <meshStandardMaterial map={wallTileTex} roughness={0.38} />
+      {/* Solid Back Wall (-Z, flush against South office wall) tiled inside up to ceiling */}
+      <mesh position={[0, midY, -2.65]} receiveShadow>
+        <boxGeometry args={[6.4, fullHeight, 0.18]} />
+        <meshStandardMaterial map={wallTileTex} roughness={0.36} />
       </mesh>
 
-      {/* Solid Left Wall (-X) */}
-      <mesh position={[-3.12, 2.3, 0]} receiveShadow>
-        <boxGeometry args={[0.18, 4.6, 5.4]} />
-        <meshStandardMaterial map={wallTileTex} roughness={0.38} />
+      {/* Solid Left Wall (-X, flush against East office wall) up to ceiling */}
+      <mesh position={[-3.12, midY, 0]} receiveShadow>
+        <boxGeometry args={[0.18, fullHeight, 5.4]} />
+        <meshStandardMaterial map={wallTileTex} roughness={0.36} />
       </mesh>
 
-      {/* Solid Right Wall (+X) */}
-      <mesh position={[3.12, 2.3, 0]} receiveShadow>
-        <boxGeometry args={[0.18, 4.6, 5.4]} />
-        <meshStandardMaterial map={wallTileTex} roughness={0.38} />
+      {/* Solid Right Wall (+X, clean interior corridor wall up to ceiling) */}
+      <mesh position={[3.12, midY, 0]} receiveShadow>
+        <boxGeometry args={[0.18, fullHeight, 5.4]} />
+        <meshStandardMaterial color={outerWall} roughness={0.78} />
+      </mesh>
+      <mesh position={[3.01, midY, 0]}>
+        <boxGeometry args={[0.04, fullHeight, 5.36]} />
+        <meshStandardMaterial map={wallTileTex} roughness={0.36} />
       </mesh>
 
-      {/* Front Wall (+Z) enclosing room properly with architectural doorway opening on left-center */}
-      <mesh position={[-2.15, 2.3, 2.65]} castShadow receiveShadow>
-        <boxGeometry args={[2.1, 4.6, 0.2]} />
-        <meshStandardMaterial color={outerWall} roughness={0.62} />
+      {/* Front Wall (+Z) sealed cleanly to ceiling with architectural doorway opening */}
+      <mesh position={[-2.15, midY, 2.65]} castShadow receiveShadow>
+        <boxGeometry args={[2.1, fullHeight, 0.22]} />
+        <meshStandardMaterial color={outerWall} roughness={0.78} />
       </mesh>
-      <mesh position={[1.55, 2.3, 2.65]} castShadow receiveShadow>
-        <boxGeometry args={[3.3, 4.6, 0.2]} />
-        <meshStandardMaterial color={outerWall} roughness={0.62} />
+      <mesh position={[1.55, midY, 2.65]} castShadow receiveShadow>
+        <boxGeometry args={[3.3, fullHeight, 0.22]} />
+        <meshStandardMaterial color={outerWall} roughness={0.78} />
       </mesh>
-      {/* Door header lintel */}
-      <mesh position={[-0.6, 4.15, 2.65]} castShadow>
-        <boxGeometry args={[1.6, 0.9, 0.22]} />
-        <meshStandardMaterial color={outerWall} roughness={0.62} />
+      {/* Door header soffit sealed flush up to ceiling */}
+      <mesh position={[-0.6, 3.7 + (fullHeight - 3.7) / 2, 2.65]} castShadow>
+        <boxGeometry args={[1.6, fullHeight - 3.7, 0.24]} />
+        <meshStandardMaterial color={outerWall} roughness={0.78} />
+      </mesh>
+      {/* Perimeter architectural baseboard along exterior washroom walls */}
+      <mesh position={[3.22, 0.09, 0]}>
+        <boxGeometry args={[0.06, 0.18, 5.45]} />
+        <meshStandardMaterial color={trim} roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 0.09, 2.77]}>
+        <boxGeometry args={[6.44, 0.18, 0.06]} />
+        <meshStandardMaterial color={trim} roughness={0.6} />
       </mesh>
       {/* Walnut door frame jambs */}
       {[-1.15, -0.05].map((dx) => (
         <mesh key={dx} position={[dx, 1.85, 2.65]}>
-          <boxGeometry args={[0.12, 3.7, 0.26]} />
+          <boxGeometry args={[0.12, 3.7, 0.28]} />
           <meshStandardMaterial color={trim} metalness={0.5} roughness={0.35} />
         </mesh>
       ))}
@@ -736,21 +754,17 @@ export function WashroomSuite({
         </mesh>
       </group>
 
-      {/* Enclosed washroom ceiling + 2 warm recessed LED downlights */}
-      <mesh position={[0, 4.62, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[6.4, 5.4]} />
-        <meshStandardMaterial color={isDark ? '#1e293b' : '#f8fafc'} roughness={0.85} />
-      </mesh>
+      {/* Recessed warm LED ceiling downlights right below actual office ceiling */}
       {[-1.4, 1.4].map((lx) => (
-        <mesh key={lx} position={[lx, 4.58, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh key={lx} position={[lx, fullHeight - 0.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.26, 20]} />
           <meshBasicMaterial color="#fffbeb" />
         </mesh>
       ))}
-      <pointLight position={[0, 3.9, 0]} intensity={10} distance={9} color="#fff7ed" />
+      <pointLight position={[0, 4.4, 0]} intensity={12} distance={10} color="#fff7ed" />
 
       {/* Backlit WASHROOM plaque mounted cleanly above door */}
-      <mesh position={[-0.55, 4.18, 2.8]}>
+      <mesh position={[-0.55, 4.35, 2.82]}>
         <boxGeometry args={[2.35, 0.54, 0.06]} />
         <meshStandardMaterial map={signTex} />
       </mesh>

@@ -278,25 +278,32 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
     const wood = new THREE.CanvasTexture(createWoodFloorCanvas(theme));
     wood.colorSpace = THREE.SRGBColorSpace;
     wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
-    wood.repeat.set(11, 11);
+    wood.repeat.set(9, 9);
+    wood.anisotropy = 8;
 
     const rug = new THREE.CanvasTexture(createRugCanvas(theme));
     rug.colorSpace = THREE.SRGBColorSpace;
+    rug.anisotropy = 8;
 
     const sky = new THREE.CanvasTexture(createSkylineCanvas(theme));
     sky.colorSpace = THREE.SRGBColorSpace;
+    sky.anisotropy = 8;
 
     const board = new THREE.CanvasTexture(createWhiteboardCanvas());
     board.colorSpace = THREE.SRGBColorSpace;
+    board.anisotropy = 8;
 
     const artA = new THREE.CanvasTexture(createWallArtCanvas('a'));
     artA.colorSpace = THREE.SRGBColorSpace;
+    artA.anisotropy = 8;
 
     const artB = new THREE.CanvasTexture(createWallArtCanvas('b'));
     artB.colorSpace = THREE.SRGBColorSpace;
+    artB.anisotropy = 8;
 
     const sign = new THREE.CanvasTexture(createCompanySignCanvas(theme));
     sign.colorSpace = THREE.SRGBColorSpace;
+    sign.anisotropy = 8;
 
     return { wood, rug, sky, board, artA, artB, sign };
   }, [theme]);
@@ -336,14 +343,15 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
         intensity={isDark ? 1.55 : 2.15}
         color={isDark ? '#fff1db' : '#fffaf0'}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
+        shadow-radius={2.5}
         shadow-camera-near={1}
-        shadow-camera-far={34}
-        shadow-camera-left={-12}
-        shadow-camera-right={12}
-        shadow-camera-top={12}
-        shadow-camera-bottom={-12}
-        shadow-bias={-0.0004}
+        shadow-camera-far={38}
+        shadow-camera-left={-18}
+        shadow-camera-right={18}
+        shadow-camera-top={18}
+        shadow-camera-bottom={-18}
+        shadow-bias={-0.0003}
       />
 
       {/* Warm conference table chandelier light */}
@@ -532,8 +540,8 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
       {/* 6. Game & Chill Zone — Ping-Pong, Foosball & Beanbags (South-West Corner) */}
       <GameZone position={[-12.6, FLOOR_Y, 13.0]} rotationY={0.48} theme={theme} />
 
-      {/* 7. Modern Executive Washroom / Restroom (South-East Corner) */}
-      <WashroomSuite position={[13.6, FLOOR_Y, 13.6]} rotationY={-Math.PI / 4} theme={theme} />
+      {/* 7. Modern Executive Washroom built FLUSH into the South-East office walls (door faces North into office) */}
+      <WashroomSuite position={[14.7, FLOOR_Y, 15.2]} rotationY={Math.PI} theme={theme} />
 
       {/* 8. Support / Operations Staff Pod (ambient colleagues near main hall) */}
       <StaffPod position={[-8.4, FLOOR_Y, 6.2]} rotationY={0.35} theme={theme} />
@@ -569,7 +577,7 @@ export function StudioEnvironment({ theme }: StudioEnvironmentProps) {
       <PottedPlant position={[16.2, FLOOR_Y, -16.2]} scale={1.32} />
       <PottedPlant position={[-5.2, FLOOR_Y, -15.4]} scale={1.12} />
       <PottedPlant position={[5.2, FLOOR_Y, -15.4]} scale={1.12} />
-      <PottedPlant position={[16.2, FLOOR_Y, 15.8]} scale={1.2} />
+      <PottedPlant position={[10.8, FLOOR_Y, 12.4]} scale={1.15} />
       <PottedPlant position={[-16.2, FLOOR_Y, 15.8]} scale={1.15} />
 
       {/* Ceiling + timber acoustic baffles + recessed downlights */}
